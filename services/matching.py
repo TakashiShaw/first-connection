@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 CAREERS = {
     "finance": {"label": "Finance", "search": "finance", "terms": ["finance", "financial", "investment", "banking", "private equity"]},
     "consulting": {"label": "Consulting", "search": "consultant", "terms": ["consultant", "consulting"]},
-    "analytics": {"label": "Business analytics", "search": "business analyst", "terms": ["analyst", "analytics", "data analysis"]},
+    "analytics": {"label": "Business analytics", "search": '("business analyst" OR "business analytics" OR "data analyst" OR "business intelligence")', "terms": ["analyst", "analytics", "data analysis", "business intelligence"]},
     "sales": {"label": "Sales", "search": "sales", "terms": ["sales", "account executive", "business development"]},
     "startups": {"label": "Startups", "search": "founder", "terms": ["founder", "startup", "entrepreneur"]},
 }
@@ -66,14 +66,13 @@ def mentions_keyword(text, keyword):
     )
 
 
-def build_query(career, location, keywords="", school="Carnegie Mellon"):
+def build_query(career, location, keywords=""):
+    """Search the chosen filters; background influences local ranking only."""
     focus = normalize_keyword(keywords)
     query = "site:linkedin.com/in/"
     if focus:
         aliases = keyword_aliases(focus)
         query += " (" + " OR ".join(f'"{alias}"' for alias in aliases) + ")" if len(aliases) > 1 else f' "{aliases[0]}"'
-    elif school:
-        query += f' "{normalize_keyword(school)}"'
     query += f' {CAREERS[career]["search"]}'
     # A professional's location does not tell us whether internships are remote.
     # For remote exploration, search broadly and make no remote-job claim.

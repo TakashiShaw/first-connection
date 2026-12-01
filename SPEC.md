@@ -114,3 +114,19 @@ public hosting remain outside this local increment. The project now includes
 frontend/backend communication and use of a database, two of the assignment's
 listed technical components. The student's own substantial code work and final
 submission deliverables remain required.
+
+## Search-scope correction — December 1, 2026
+
+Takashi reported an empty Business analytics / Dallas search with no keyword.
+The old query builder silently added his school when background ranking was on.
+A live retry returned five results, so the exact original empty response was not
+reproduced. The hidden restriction still contradicted the apparent form scope.
+
+- Search the selected career and city without an implicit school requirement.
+- Keep school and background evidence as local ranking preferences.
+- Include common analytics titles rather than only business analyst.
+- Display the actual search scope in plain language.
+- Distinguish no suggestions, unsupported profile links, and nonmatching summaries
+  when a completed search displays no profiles. Retain source-link validation.
+- Keep one paid request per explicit live search; do not add automatic retries.
+- Cover these behaviors with regression tests and verify a live browser search.

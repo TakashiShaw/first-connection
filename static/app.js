@@ -157,6 +157,7 @@ form.addEventListener('submit', async (event) => {
   const profileSaveButton = profileForm.querySelector('button');
   profileSaveButton.disabled = true;
   results.replaceChildren();
+  document.querySelector('#search-scope').hidden = true;
   empty.hidden = true;
   count.textContent = 'Searching';
   notice.textContent = payload.mode === 'demo' ? 'Loading fictional examples…' : 'Searching public results. This can take up to 45 seconds.';
@@ -169,11 +170,15 @@ form.addEventListener('submit', async (event) => {
     const demo = data.mode === 'demo';
     notice.textContent = data.notice;
     notice.classList.toggle('sample-notice', demo);
+    const scope = document.querySelector('#search-scope');
+    scope.textContent = demo ? '' : `Searched: ${data.scope}`;
+    scope.hidden = demo;
     count.textContent = `${data.profiles.length} ${demo ? 'sample' : 'possible'} connection${data.profiles.length === 1 ? '' : 's'}`;
     if (data.profiles.length === 0) {
       const explanation = demo && payload.keywords
         ? 'The fictional examples do not include that focus. Try “student athlete” in sample mode, or use live discovery.'
-        : 'No supported matches came back for this search. Try a broader keyword, another career area, or another location.';
+        : demo ? 'No fictional examples match this career area.'
+        : data.empty_message;
       results.append(element('div', 'no-results', explanation));
     } else {
       for (const profile of data.profiles) results.append(profileCard(profile, demo));
@@ -183,6 +188,7 @@ form.addEventListener('submit', async (event) => {
     error.hidden = false;
     notice.textContent = 'Search could not be completed. Your filters are ready to try again.';
     notice.classList.remove('sample-notice');
+    document.querySelector('#search-scope').hidden = true;
     count.textContent = 'Try again';
     empty.hidden = false;
   } finally {

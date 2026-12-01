@@ -76,12 +76,13 @@ endpoint returns only whether a key is configured, never the key itself.
 python -m unittest discover -s tests -v
 ```
 
-These fourteen tests run on GitHub for every push, without real credentials or API
+These sixteen tests run on GitHub for every push, without real credentials or API
 charges. They cover CMU education versus employment, safe unique profile URLs,
 remote-search meaning, invented URLs, API errors and sample/live separation,
 keyword focus, profile persistence, keeping the full background out of API calls,
 contact persistence, duplicate saves, invalid edits, calendar boundaries,
-practice/live separation, and unavailable storage.
+practice/live separation, unavailable storage, searches without hidden school
+requirements, and explanations for the different empty-result cases.
 
 ## Try your personalized searches
 
@@ -89,6 +90,12 @@ practice/live separation, and unavailable storage.
 2. Choose a career and location.
 3. Click a suggested keyword, or enter one company, skill, or shared experience.
 4. Run live discovery and review the keyword and background-overlap explanations.
+
+Without a keyword, the app searches the chosen career and city across schools.
+Your background affects ranking only. The search scope appears above the result
+cards. Business analytics includes related business analyst, data analyst, and
+business intelligence titles. If the result is empty, the message distinguishes
+no suggestions, unconfirmed source links, and nonmatching summaries.
 
 Only your search query goes to OpenAI; the saved resume profile stays local.
 Suggested keywords can be edited in the background form. This version has no

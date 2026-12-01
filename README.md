@@ -25,7 +25,7 @@ remain to be written. These placeholders do not satisfy the final README require
 - Local explanations of keyword overlap with your background.
 - A local SQLite contact book with notes, outreach status, and editable dates.
 - Suggested next actions, a due list, and separate fictional practice contacts.
-- Fourteen meaningful automated tests and a GitHub Actions workflow.
+- Sixteen meaningful automated tests and a GitHub Actions workflow.
 
 ### Run locally
 
@@ -54,11 +54,17 @@ The app saves this professional profile to `instance/profile.json`, which is
 ignored by Git. A new checkout starts with a clearly labeled fictional example.
 The actual local resume file and the personal profile are not published.
 
-Click a suggested keyword or type your own. With a focus, the query uses that
-company, skill, or shared experience instead of requiring the profile's school.
-Without a focus, the enabled school is the search anchor. Turning off **Use my
-background to rank results** removes school anchoring and background-overlap
-bonuses; the explicitly entered keyword still applies.
+Click a suggested keyword or type your own. A focus adds that company, skill,
+or shared experience to the chosen career and location. Without a focus, the
+search covers your career and location across schools. **Use my background to
+rank results** adds local school and background-overlap bonuses; it does not
+restrict the search to your school. Turning it off removes those bonuses.
+
+Business analytics covers business analyst, business analytics, data analyst,
+and business intelligence terminology. The results show a readable search scope.
+If no profiles display, the app distinguishes no suggestions from unconfirmed
+source links and summaries that do not establish the requested career or keyword.
+No automatic extra paid search is triggered by an empty result.
 
 Only the search query goes to OpenAI. The full professional profile stays local
 and is used to rank results and explain term overlap. Student-athlete searches

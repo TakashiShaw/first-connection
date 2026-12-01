@@ -55,19 +55,39 @@ def create_app(test_config=None):
             message = str(error) if isinstance(error, ValueError) else "Send a valid JSON search request."
             return jsonify({"error": message}), 400
         school = profile["school"] if use_profile else ""
-        query = build_query(career, location, keywords=keywords, school=school)
+        query = build_query(career, location, keywords=keywords)
         try:
             if mode == "demo":
                 results = json.loads((ROOT / "data" / "demo_profiles.json").read_text())
+                generated_count = len(results)
             else:
-                results = search.search_public_profiles(query, app.config["OPENAI_API_KEY"], app.config["OPENAI_MODEL"])
+                report = search.search_public_profiles(query, app.config["OPENAI_API_KEY"], app.config["OPENAI_MODEL"])
+                results, generated_count = report["profiles"], report["generated_count"]
         except search.SearchError as error:
             return jsonify({"error": str(error)}), error.status
+        profiles = rank_profiles(results, career, location, demo=mode == "demo", keywords=keywords,
+                                 background_keywords=profile["keywords"] if use_profile else (), school=school)
+        empty_reason, empty_message = None, None
+        if not profiles and mode == "live":
+            if not generated_count:
+                empty_reason = "no_suggestions"
+                empty_message = "This search returned no profile suggestions this time. That does not mean no relevant people exist. Try the same search again or a related keyword."
+            elif not results:
+                empty_reason = "unconfirmed_sources"
+                empty_message = "The search suggested profiles, but their links could not be confirmed against its sources. We left those results out. Try the search again."
+            else:
+                empty_reason = "no_matching_summaries"
+                empty_message = "Profiles with supported links came back, but their summaries did not establish your selected career or keyword. Try a related keyword or another search."
+        scope = f"{CAREERS[career]['label']} · {LOCATIONS[location]}"
+        scope += f" · Keyword: {keywords}" if keywords else " · All schools"
         return jsonify({
             "mode": mode,
             "query": query if mode == "live" else None,
-            "profiles": rank_profiles(results, career, location, demo=mode == "demo", keywords=keywords,
-                                      background_keywords=profile["keywords"] if use_profile else (), school=school),
+            "scope": scope,
+            "profiles": profiles,
+            "search_stats": {"suggested": generated_count, "source_supported": len(results), "displayed": len(profiles)} if mode == "live" else None,
+            "empty_reason": empty_reason,
+            "empty_message": empty_message,
             "notice": "Fictional examples for exploring the workflow." if mode == "demo" else "AI-assisted search summaries are unverified. Check each linked source before outreach.",
         })
 

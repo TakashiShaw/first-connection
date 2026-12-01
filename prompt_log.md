@@ -138,3 +138,31 @@ please add the next steps. i checked that everything works
   duplicate recognition, practice separation, and desktop/mobile layouts.
 - No implementation in this increment is claimed as independently written by
   Takashi. His user trial and direction remain recorded separately from AI work.
+
+## Search-scope correction — December 1, 2026
+
+### User questions, verbatim (screenshot supplied separately)
+
+```text
+does this mean no one was found?
+```
+
+```text
+all i did was business analytics in dallas
+```
+
+### Investigation and correction (AI-generated factual notes)
+
+- Found that the background-ranking option silently added the saved school to a
+  no-keyword search. Business analytics used only business analyst in the query.
+- Retried the old query once: five profiles were generated, passed source-link
+  checks, and displayed. The exact original zero-result cause was not reproduced.
+- Removed the hidden school restriction; background and school now affect local
+  ranking only. Expanded analytics title terminology and displayed the scope.
+- Added explanations separating no suggestions, unconfirmed profile links, and
+  nonmatching summaries. Preserved source validation and one paid request per
+  explicit search rather than adding automatic retries.
+- All sixteen local tests and the JavaScript syntax check passed. An updated live
+  browser search for Business analytics / Dallas returned five possible profiles.
+  Source claims still require the user's review. No personal contact data was
+  published or sent with the search, and no student code authorship is claimed.

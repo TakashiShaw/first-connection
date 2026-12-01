@@ -14,6 +14,10 @@ def profile(slug, description):
     return {"title": f"{slug} — Finance professional", "url": f"https://www.linkedin.com/in/{slug}", "description": description}
 
 
+def search_report(profiles, suggested=None):
+    return {"profiles": profiles, "generated_count": len(profiles) if suggested is None else suggested}
+
+
 class DiscoveryTests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
@@ -53,8 +57,8 @@ class DiscoveryTests(unittest.TestCase):
         found = profile("found", "Finance.")
         invented = profile("invented", "Finance.")
         items = [{"type": "web_search_call", "action": {"sources": [{"type": "url", "url": found["url"] + "/"}]}}]
-        self.assertEqual(sourced_profiles(json.dumps({"profiles": [found, invented]}), items), [found])
-        self.assertEqual(sourced_profiles(json.dumps({"profiles": [found]}), []), [])
+        self.assertEqual(sourced_profiles(json.dumps({"profiles": [found, invented]}), items), search_report([found], suggested=2))
+        self.assertEqual(sourced_profiles(json.dumps({"profiles": [found]}), []), search_report([], suggested=1))
 
     def test_api_handles_bad_inputs_and_keeps_modes_separate(self):
         client = create_app({"TESTING": True, "OPENAI_API_KEY": "", "PROFILE_PATH": self.profile_path}).test_client()
@@ -76,14 +80,14 @@ class DiscoveryTests(unittest.TestCase):
         self.assertIsNone(demo["query"])
         self.assertGreater(len(demo["profiles"]), 0)
         self.assertTrue(all("Fictional example" in item["summary"] for item in demo["profiles"]))
-        with patch("services.search.search_public_profiles", return_value=[profile("live", "Finance. Dallas.")]):
+        with patch("services.search.search_public_profiles", return_value=search_report([profile("live", "Finance. Dallas.")])):
             live = client.post("/api/discover", json=filters).get_json()
         self.assertEqual(live["mode"], "live")
         self.assertEqual(len(live["profiles"]), 1)
         self.assertIn("AI-assisted", live["notice"])
 
     def test_keyword_focus_replaces_school_requirement_and_uses_aliases(self):
-        query = build_query("finance", "dallas", keywords="Example Capital", school="Carnegie Mellon")
+        query = build_query("finance", "dallas", keywords="Example Capital")
         self.assertIn('"Example Capital"', query)
         self.assertNotIn("Carnegie Mellon", query)
         relevant = profile("relevant", "Works at Example Capital in private equity. Dallas.")
@@ -119,7 +123,7 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(client.get("/api/profile").get_json()["profile"], personal)
         filters = {"career":"finance", "location":"dallas", "mode":"live", "keywords":"Example Capital", "use_profile":True}
         candidate = profile("candidate", "Finance at Example Capital. Education: Carnegie Mellon University. Dallas.")
-        with patch("services.search.search_public_profiles", return_value=[candidate]) as provider:
+        with patch("services.search.search_public_profiles", return_value=search_report([candidate])) as provider:
             response = client.post("/api/discover", json=filters)
             self.assertEqual(response.status_code, 200)
             self.assertEqual(len(provider.call_args.args), 3)
@@ -127,7 +131,7 @@ class DiscoveryTests(unittest.TestCase):
             self.assertNotIn(personal["display_name"], provider.call_args.args[0])
             self.assertNotIn(personal["experience"], provider.call_args.args[0])
             self.assertNotIn("Carnegie Mellon", provider.call_args.args[0])
-        with patch("services.search.search_public_profiles", return_value=[candidate]) as provider:
+        with patch("services.search.search_public_profiles", return_value=search_report([candidate])) as provider:
             client.post("/api/discover", json=dict(filters, use_profile=False))
             self.assertEqual(provider.call_args.kwargs, {})
             self.assertEqual(len(provider.call_args.args), 3)
@@ -139,6 +143,50 @@ class DiscoveryTests(unittest.TestCase):
         self.profile_path.write_text("corrupt local profile")
         self.assertEqual(client.put("/api/profile", json=personal).status_code, 400)
         self.assertEqual(self.profile_path.read_text(), "corrupt local profile")
+
+    def test_analytics_city_query_has_no_hidden_school_restriction(self):
+        personal, _ = load_profile(self.profile_path)
+        save_profile(self.profile_path, dict(personal, school="Carnegie Mellon University"))
+        client = create_app({"TESTING": True, "PROFILE_PATH": self.profile_path}).test_client()
+        candidate = {"title": "Test Person — Business Intelligence", "url": "https://www.linkedin.com/in/analytics-test", "description": "Business intelligence in Dallas. Education: Carnegie Mellon University."}
+        filters = {"career":"analytics", "location":"dallas", "mode":"live", "keywords":""}
+        with patch("services.search.search_public_profiles", return_value=search_report([candidate])) as provider:
+            personalized = client.post('/api/discover', json=dict(filters, use_profile=True)).get_json()
+            plain = client.post('/api/discover', json=dict(filters, use_profile=False)).get_json()
+        query = personalized["query"]
+        self.assertEqual(query, plain["query"])
+        self.assertIn('"Dallas"', query)
+        for title in ['business analyst', 'business analytics', 'data analyst', 'business intelligence']:
+            self.assertIn(f'"{title}"', query)
+        self.assertNotIn('Carnegie Mellon', query)
+        self.assertEqual(len(personalized["profiles"]), 1)
+        self.assertTrue(personalized["profiles"][0]["education_mentioned"])
+        self.assertFalse(plain["profiles"][0]["education_mentioned"])
+        self.assertGreater(personalized["profiles"][0]["score"], plain["profiles"][0]["score"])
+        self.assertIn('All schools', personalized["scope"])
+        self.assertEqual(provider.call_count, 2)  # One paid request per explicit search.
+
+    def test_empty_results_explain_search_source_and_matching_stages(self):
+        client = create_app({"TESTING": True, "PROFILE_PATH": self.profile_path}).test_client()
+        filters = {"career":"analytics", "location":"dallas", "mode":"live", "keywords":""}
+        unrelated = {"title":"Test Person — Teacher", "url":"https://www.linkedin.com/in/teacher-test", "description":"Teaches art in Dallas."}
+        cases = [
+            (search_report([]), 'no_suggestions', 0),
+            (search_report([], suggested=3), 'unconfirmed_sources', 0),
+            (search_report([unrelated]), 'no_matching_summaries', 1),
+        ]
+        for report, expected_reason, supported in cases:
+            with self.subTest(reason=expected_reason):
+                with patch('services.search.search_public_profiles', return_value=report) as provider:
+                    response = client.post('/api/discover', json=filters)
+                self.assertEqual(response.status_code, 200)
+                data = response.get_json()
+                self.assertEqual(data['profiles'], [])
+                self.assertEqual(data['empty_reason'], expected_reason)
+                self.assertTrue(data['empty_message'])
+                self.assertEqual(data['search_stats']['source_supported'], supported)
+                self.assertEqual(data['search_stats']['suggested'], report['generated_count'])
+                provider.assert_called_once()
 
 
 if __name__ == "__main__":

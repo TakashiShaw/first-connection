@@ -88,3 +88,28 @@ the user must keep records current. Reminders appear only in the app. Public
 deployment, authentication/usage controls, the student's code contribution, and
 the remaining course deliverables still need work. GitHub synchronization and
 CI for this increment are verified after committing and reported in the chat.
+
+## Search-scope correction review — December 1, 2026
+
+Reviewer: the implementing Codex assistant; this remains a self-review.
+
+- Inspected the old query for Business analytics / Dallas with no keyword. It
+  included the saved school and only the business analyst title.
+- A live retry of that old query returned five generated, source-supported,
+  displayed profiles. The user's exact empty response was not reproduced and its
+  original rejection stage is unknown; the hidden school requirement was verified.
+- Removed implicit school anchoring while preserving local background ranking.
+  Added analytics title alternatives, visible scope, and separate empty-result
+  explanations without relaxing URL provenance checks or adding paid retries.
+- All sixteen tests passed locally. New regression coverage checks identical
+  queries with background ranking on/off, school ranking differences, analytics
+  terminology, and each empty-result stage. JavaScript syntax checks passed.
+- A live browser search with the updated app, Business analytics / Dallas,
+  no keyword, and background ranking enabled displayed five possible profiles
+  with the scope 'Business analytics · Dallas · All schools'. No console errors
+  were observed. The QA server used isolated contact storage and was stopped.
+
+Two successful trials do not guarantee repeated search quality or verify every
+biographical claim. Search output can vary. Contact notes, the full resume
+profile, and the API key remain local. CI for the correction is checked after
+the commit and reported in chat.
