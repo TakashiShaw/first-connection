@@ -56,3 +56,35 @@ experience. Student-athlete variants include football, which may produce broad
 matches. Suggested keywords remain editable; new resume PDFs are not imported
 automatically. Authentication and usage limits are still needed before publishing
 the personalized app or a paid live-search endpoint to the public.
+
+## Contact-tracking increment review — December 1, 2026
+
+Reviewer: the implementing Codex assistant; this remains a self-review.
+
+- All fourteen local tests passed. Six added tests cover duplicate saves without
+  losing progress, date boundaries and guidance, invalid edits preserving notes,
+  fictional/live source separation, API persistence across app instances without
+  search calls, and corrupt database handling without resetting records.
+- JavaScript syntax checks passed for `app.js`, `contacts.js`, and `dom.js`.
+- A temporary browser server and isolated SQLite database were used for QA;
+  the user's existing server and real contact storage were not changed.
+- The sample browser flow saved a practice contact, recorded notes and outreach,
+  and retained both after reloading. Refreshing with unsaved edits was blocked
+  with an instruction to save first. The edits remained present.
+- The two-week follow-up suggestion appeared due on the expected date. Due-only
+  filtering included it; pausing the contact removed it. Setting a conversation
+  date and Chat scheduled updated the next action and scheduled-chat count.
+- Repeating the sample search recognized the existing contact and disabled the
+  save button. Notes and progress remained intact. Practice contacts did not
+  increase the real-contact navigation count.
+- Inspected the contact interface at 1280 × 900 and the expanded editor at
+  390 × 844. Neither viewport had horizontal overflow, and no browser console
+  errors were observed. The viewport override was reset and QA server stopped.
+
+The database is local and excluded from Git, alongside the private profile and
+API key. This increment makes no live API calls for contact management. Guidance
+is based on status and dates, not knowledge that a person has actually replied;
+the user must keep records current. Reminders appear only in the app. Public
+deployment, authentication/usage controls, the student's code contribution, and
+the remaining course deliverables still need work. GitHub synchronization and
+CI for this increment are verified after committing and reported in the chat.

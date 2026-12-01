@@ -6,7 +6,7 @@
   <meta name="description" content="Discover professional connections and understand your first networking step.">
   <title>First Connection</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  <script type="module" src="{{ url_for('static', filename='app.js') }}"></script>
 </head>
 <body>
   <a class="skip-link" href="#discover">Skip to discovery</a>
@@ -54,7 +54,12 @@
       </details>
     </section>
 
-    <div class="workspace">
+    <nav class="view-navigation" aria-label="Workspace">
+      <button id="show-discover" type="button" aria-pressed="true">Discover people</button>
+      <button id="show-contacts" type="button" aria-pressed="false">Saved contacts <span id="saved-count">0</span></button>
+    </nav>
+
+    <div id="discovery-view" class="workspace">
       <aside class="search-panel" aria-labelledby="search-title">
         <div class="panel-heading"><span class="small-icon" aria-hidden="true">⌕</span><h2 id="search-title">Find your starting point</h2></div>
         <p class="muted">Explore one direction at a time.</p>
@@ -99,7 +104,27 @@
         </div>
       </section>
     </div>
-    <footer><span>First Connection · Discovery prototype</span><span>Review the source. Make the connection your own.</span></footer>
+    <section id="contacts-view" aria-labelledby="contacts-title" hidden>
+      <div class="contacts-header">
+        <div><p class="eyebrow">One connection at a time</p><h2 id="contacts-title" tabindex="-1">Your next conversations</h2><p>Keep the context, record your progress, and decide what to do next.</p></div>
+        <button id="refresh-contacts" type="button" class="secondary-button">Refresh contacts</button>
+      </div>
+      <div class="contact-stats" aria-label="Contact list summary">
+        <div><strong id="contact-total">0</strong><span>Saved contacts</span></div>
+        <div><strong id="contact-due-count">0</strong><span>Due or overdue</span></div>
+        <div><strong id="contact-scheduled-count">0</strong><span>Chats scheduled</span></div>
+      </div>
+      <div class="contact-filters">
+        <label>Contact list<select id="contacts-mode"><option value="live">Your contacts</option><option value="demo">Practice contacts</option></select></label>
+        <label>Outreach status<select id="contacts-status"><option value="all">All statuses</option></select></label>
+        <label class="due-toggle"><input id="contacts-due" type="checkbox"> Only due or overdue</label>
+      </div>
+      <p id="practice-notice" class="sample-notice" hidden>Practice list: these are fictional people, separate from your real contacts.</p>
+      <p id="contacts-message" class="contacts-message" role="status">Loading saved contacts…</p>
+      <div id="contact-list"></div>
+      <p class="contacts-guidance">Follow-up suggestions use <a href="https://www.cmu.edu/career/documents/quick-tips/informational_interview_guide_24.pdf" target="_blank" rel="noopener noreferrer">CMU's informational interview guide</a>. Dates are editable; reminders appear here while you use the app.</p>
+    </section>
+    <footer><span>First Connection · Networking workspace</span><span>Review the source. Make the connection your own.</span></footer>
   </main>
   <noscript>This prototype needs JavaScript to submit searches and display results.</noscript>
 </body>

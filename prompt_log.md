@@ -111,3 +111,30 @@ Yes, keep the incoming-intern status
   organization name before committing.
 - No code in this increment is claimed as independently written by Takashi. The
   feature direction and confirmation of the incoming status are his contributions.
+
+## Contact-tracking increment — December 1, 2026
+
+### User request, verbatim
+
+```text
+please add the next steps. i checked that everything works
+```
+
+### Implementation and observed decisions (AI-generated factual notes)
+
+- Took the user's successful trial as feedback on the previous increment and
+  implemented the next planned milestone: saved contacts and networking progress.
+- Added local SQLite persistence, notes, eight outreach statuses, editable dates,
+  next-action guidance, due filtering, and a separate fictional practice list.
+- Used CMU's informational interview guide for the initial two-week follow-up
+  suggestion. An explicit date overrides it; paused records are not due, and
+  recording a follow-up does not create another automatic reminder date.
+- Preserved the original search context, notes, and progress on duplicate saves.
+  Added guards against discarding unsaved contact edits through list controls.
+- Kept all contact records and notes local and excluded from Git and search
+  requests. No messages or calendar notifications are sent by this version.
+- Fourteen local tests and JavaScript syntax checks passed. Browser QA used an
+  isolated practice database and verified save/edit/reload, dates, filtering,
+  duplicate recognition, practice separation, and desktop/mobile layouts.
+- No implementation in this increment is claimed as independently written by
+  Takashi. His user trial and direction remain recorded separately from AI work.

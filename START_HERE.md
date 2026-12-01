@@ -26,6 +26,21 @@ only fictional people for a demonstration without API calls.
 `GET /api/profile` and `PUT /api/profile` serve the editor. The actual background
 lives in the ignored `instance/profile.json`, outside the public source code.
 
+For contact saving, follow a second path:
+
+```text
+static/contacts.js         Save a result, edit notes/status/dates, filter the list
+        |
+app.py                    GET/POST /api/contacts and PATCH /api/contacts/<id>
+        |
+services/contacts.py       SQLite persistence and explainable next-step rules
+        |
+instance/contacts.sqlite3  Local records; excluded from the public repository
+```
+
+`static/dom.js` provides a shared plain-text rendering helper for search results
+and personal notes.
+
 ## Run the prototype
 
 In the VS Code terminal, from this project folder:
@@ -61,10 +76,12 @@ endpoint returns only whether a key is configured, never the key itself.
 python -m unittest discover -s tests -v
 ```
 
-These eight tests run on GitHub for every push, without real credentials or API
+These fourteen tests run on GitHub for every push, without real credentials or API
 charges. They cover CMU education versus employment, safe unique profile URLs,
 remote-search meaning, invented URLs, API errors and sample/live separation,
-keyword focus, profile persistence, and keeping the full background out of API calls.
+keyword focus, profile persistence, keeping the full background out of API calls,
+contact persistence, duplicate saves, invalid edits, calendar boundaries,
+practice/live separation, and unavailable storage.
 
 ## Try your personalized searches
 
@@ -81,16 +98,45 @@ example profile; your real background remains on this computer.
 After Python code changes, stop the existing terminal server with Control-C,
 run `python app.py` again in the activated environment, and refresh the browser.
 
+## Turn a result into a next step
+
+1. Run a search and choose **Save contact** on someone you want to learn from.
+2. Open **Saved contacts**, then **Notes, status, and dates** on their card.
+3. Record what interests you, choose the status, and add relevant dates.
+4. Save the changes. The card now shows a next action and its timing.
+5. Use **Only due or overdue** or the status filter to focus your list.
+
+After initial outreach, choose Contacted and record Last contacted. The app
+suggests allowing two weeks before one follow-up, based on CMU's guide. You can
+set your own next-step date. After following up, change the status to Followed up;
+no new automatic follow-up date is generated. Paused contacts leave the due list.
+After arranging a conversation, choose Chat scheduled and enter the agreed date.
+
+These reminders appear in the app only. Sending a message and confirming meeting
+details remain your actions. Your notes and contact database stay local and do
+not go to OpenAI or GitHub. Due dates use America/New_York calendar dates.
+
+To practice, save a fictional sample result and use **Practice contacts**. This
+list stays separate from real contacts. Saving the same profile again preserves
+your existing notes and progress. Save any unfinished edits before refreshing
+the contact list or changing its filters.
+
 ## A useful next learning step
 
 Read `rank_profiles` in `services/matching.py`. Explain why a city mention does
 not prove someone's current location. Then decide whether our initial ordering
 helps you select a person. Review your proposed changes before editing the rules.
 
+You can also read `next_step` in `services/contacts.py`: trace how the status,
+last-contact date, and chosen date change the next action. These are substantial
+rules you could meaningfully revise yourself and explain during the oral exam.
+
 ## What is still ahead
 
-This is the first milestone. Contact saving, a database, follow-up tracking,
-personalized outreach, public deployment, and the portfolio link are later work.
-Your student-written README sections and reflection also remain to be completed.
+Discovery, personalization, and local contact tracking are implemented.
+Personalized outreach drafts, public deployment with appropriate access controls,
+and the portfolio link remain ahead. Your own substantial code contribution,
+student-written README sections, reflection, demo video, and submission also
+remain to be completed.
 
 This guide is AI-generated technical documentation.

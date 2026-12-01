@@ -1,4 +1,6 @@
 // Frontend layer: collect choices, call Flask, and render plain-text results.
+import {element} from './dom.js';
+import {contactSaveButton, initializeContacts} from './contacts.js';
 const form = document.querySelector('#search-form');
 const button = document.querySelector('#search-button');
 const results = document.querySelector('#results');
@@ -71,14 +73,6 @@ profileForm.addEventListener('submit', async (event) => {
   }
 });
 
-function element(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  // Search summaries are untrusted. Never render them through innerHTML.
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-
 function updateMode() {
   const demo = new FormData(form).get('mode') === 'demo';
   button.textContent = demo ? 'Explore fictional examples' : 'Find people';
@@ -120,6 +114,7 @@ function profileCard(profile, demo) {
     action.append(element('span', 'sample-caption', 'Example only · no real profile'));
   }
   card.append(action);
+  card.append(contactSaveButton(profile, demo));
   return card;
 }
 
@@ -200,3 +195,4 @@ form.addEventListener('submit', async (event) => {
 });
 
 initialize();
+initializeContacts();

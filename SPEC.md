@@ -1,6 +1,7 @@
 # First Connection
 
-Status: session 2 — personalized discovery prototype, not the finished submission.
+Status: third increment — discovery, personalization, and local contact tracking;
+not the finished submission.
 
 ## The problem
 
@@ -44,13 +45,12 @@ Provider setup and the outcome of any live trial will be recorded honestly.
 These rules are an initial proposal to review with Takashi. The matching module
 is a planned opportunity for him to write or meaningfully modify code.
 
-## Later milestones
+## Remaining milestones
 
 1. Review live search quality and adjust the matching rules with Takashi.
-2. Save contacts, notes, outreach status, and follow-up dates in a database.
-3. Add grounded research briefs or editable outreach drafts if time permits.
-4. Test the full workflow, deploy a public demo, and add a portfolio entry.
-5. Takashi writes the required README content and reflection, records his demo,
+2. Add grounded research briefs or editable outreach drafts if time permits.
+3. Test the full workflow, deploy a public demo, and add a portfolio entry.
+4. Takashi writes the required README content and reflection, records his demo,
    and completes the course submission.
 
 ## Boundaries
@@ -89,3 +89,28 @@ with keyword searches such as a particular company or student-athlete background
 Automated PDF upload, resume synchronization, contact saving, and a database are
 outside this increment. The initial professional profile was organized from the
 user's local resume; new edits can be made through the profile form.
+
+## Contact-tracking increment — December 1, 2026
+
+Takashi reported that the existing version worked and asked to add the next steps.
+This increment completes the planned database-backed contact workflow:
+
+- Save a public search result with its source and original search context.
+- Preserve notes and progress when the same canonical profile is saved again.
+- Track Saved, Contacted, Connected, Replied, Chat scheduled, Met, Followed up,
+  or Paused status, with editable contact and next-step dates.
+- Show simple next-action guidance and due/overdue filters. Suggest one follow-up
+  after two weeks for initial outreach, based on CMU's informational interview
+  guide; do not generate an ongoing series of reminders after a follow-up.
+- Keep practice records separate from live contacts in the interface and counts.
+- Store records in ignored local SQLite storage; keep notes out of search calls.
+- Preserve unsaved contact edits during list refreshes and filter changes.
+- Cover persistence, duplicate saves, validation, calendar rules, practice
+  separation, and storage failure with meaningful tests. Check the browser flow.
+
+The app suggests actions; it does not send messages or calendar notifications.
+Dates are interpreted in America/New_York. Authentication and a design for safe
+public hosting remain outside this local increment. The project now includes
+frontend/backend communication and use of a database, two of the assignment's
+listed technical components. The student's own substantial code work and final
+submission deliverables remain required.

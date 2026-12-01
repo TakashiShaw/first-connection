@@ -11,6 +11,7 @@ from werkzeug.exceptions import BadRequest, UnsupportedMediaType
 from services.matching import CAREERS, LOCATIONS, build_query, normalize_keyword, rank_profiles, validate_filters
 from services import search
 from services.profile import load_profile, save_profile
+from services import contacts
 
 ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
@@ -23,6 +24,7 @@ def create_app(test_config=None):
         OPENAI_MODEL=os.environ.get("OPENAI_MODEL", "gpt-5-mini"),
         MAX_CONTENT_LENGTH=24576,
         PROFILE_PATH=ROOT / "instance" / "profile.json",
+        CONTACTS_PATH=ROOT / "instance" / "contacts.sqlite3",
     )
     if test_config:
         app.config.update(test_config)
@@ -93,6 +95,35 @@ def create_app(test_config=None):
     @app.errorhandler(413)
     def oversized_request(_error):
         return jsonify({"error": "The search request is too large."}), 413
+
+    @app.get("/api/contacts")
+    def saved_contacts():
+        return jsonify({"contacts": [contacts.present(contact) for contact in contacts.list_contacts(app.config["CONTACTS_PATH"])],
+                        "statuses": [{"value": value, "label": label} for value, label in contacts.STATUSES.items()]})
+
+    @app.post("/api/contacts")
+    def add_contact():
+        try:
+            contact, created = contacts.save_contact(app.config["CONTACTS_PATH"], request.get_json())
+            return jsonify({"contact": contacts.present(contact), "created": created}), 201 if created else 200
+        except (ValueError, BadRequest, UnsupportedMediaType) as error:
+            message = str(error) if isinstance(error, ValueError) else "Send a valid contact record."
+            return jsonify({"error": message}), 400
+
+    @app.patch("/api/contacts/<int:contact_id>")
+    def edit_contact(contact_id):
+        try:
+            contact = contacts.update_contact(app.config["CONTACTS_PATH"], contact_id, request.get_json())
+            if contact is None:
+                return jsonify({"error": "That saved contact could not be found. Refresh your list."}), 404
+            return jsonify({"contact": contacts.present(contact)})
+        except (ValueError, BadRequest, UnsupportedMediaType) as error:
+            message = str(error) if isinstance(error, ValueError) else "Send valid tracking fields."
+            return jsonify({"error": message}), 400
+
+    @app.errorhandler(contacts.ContactStoreError)
+    def storage_error(error):
+        return jsonify({"error": str(error)}), 503
 
     return app
 

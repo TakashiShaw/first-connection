@@ -1,6 +1,6 @@
 # First Connection
 
-Personalized discovery prototype for the CMU final project. This is a development
+Personalized networking workspace for the CMU final project. This is a development
 milestone, not the completed course submission.
 
 ## Student-written project description
@@ -23,7 +23,9 @@ remain to be written. These placeholders do not satisfy the final README require
 - A locally saved professional profile with an editor and keyword suggestions.
 - Keyword/company focus that can discover relevant people outside your school.
 - Local explanations of keyword overlap with your background.
-- Eight meaningful automated tests and a GitHub Actions workflow.
+- A local SQLite contact book with notes, outreach status, and editable dates.
+- Suggested next actions, a due list, and separate fictional practice contacts.
+- Fourteen meaningful automated tests and a GitHub Actions workflow.
 
 ### Run locally
 
@@ -68,6 +70,30 @@ The initial profile was organized from a local resume during development. This
 version does not automatically parse new PDF uploads or synchronize resume edits.
 Use the profile editor to keep the saved background and suggestions current.
 
+### Save contacts and plan your next step
+
+Choose **Save contact** on a live search result, then open **Saved contacts**.
+Under **Notes, status, and dates**, record your notes, outreach status, last
+contact date, and next action or conversation date. Save the changes to update
+the guidance on the card. Use the status and due filters to decide what to do next.
+
+The statuses are Saved, Contacted, Connected, Replied, Chat scheduled, Met,
+Followed up, and Paused. A Contacted record with a last-contact date gets a
+suggested follow-up date two weeks later, following CMU's informational interview
+guide. An explicit next-step date overrides the suggestion. Paused contacts do
+not appear in the due list; marking Followed up does not create another automatic
+follow-up date. Guidance is a starting point, and every date remains editable.
+
+Records are stored in `instance/contacts.sqlite3`, excluded from Git. Saving the
+same profile again preserves its original search snapshot, notes, dates, and
+progress. Notes and contact records stay local and are not sent to OpenAI.
+Reminders appear inside the app; no messages or calendar notifications are sent.
+The due-date calculation uses America/New_York calendar dates.
+
+Sample results have a **Save practice contact** button and a separate practice
+list. They do not count toward your real saved contacts. Unsaved contact edits
+block list refreshes and filter changes so those actions do not discard a draft.
+
 ### Tests
 
 ```sh
@@ -82,10 +108,11 @@ A CMU mention may mean employment rather than education, and a city mention may
 refer to a past role. A professional's location does not establish remote
 internship availability. Relevance is not a prediction that someone will reply.
 
-The current app is a local development prototype. It has no saved-contact
-database, authentication, outreach sending, or public deployment. Before a public
+The current app is a local development prototype. It has no authentication,
+outreach sending, or public deployment. Before a public
 live-search deployment, add appropriate access and usage controls to the paid
-API endpoint. No LinkedIn login or automated profile fetching is implemented.
+API endpoint and protect personal contact records. No LinkedIn login or automated
+profile fetching is implemented.
 
 ### AI contribution and sources
 
