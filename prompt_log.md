@@ -78,3 +78,36 @@ I already use the OpenAI API and want to reuse that account
 
 The in-app search instructions are preserved verbatim in `services/search.py`.
 Future sessions should append their actual prompts and observed results here.
+
+## Personalization increment — December 1, 2026
+
+### User feedback, verbatim
+
+```text
+i like the results. in the final result i definantly want it ot be more catered to the user. in this case i want to cater it to me specifically. it would be good for me to be able to key word search certain words maybe. but since this is for me, id want it to already know everything thats on my resume and keyword search from there, for exmaple. pharos capital group, or student athlete
+```
+
+### Answer confirming the resume's incoming-role status, verbatim
+
+```text
+Yes, keep the incoming-intern status
+```
+
+### Implementation and observed decisions (AI-generated factual notes)
+
+- Read and visually inspected the most recent located local resume. Organized
+  professional information into an ignored local profile; omitted contact details.
+- Added a profile editor, reusable keyword suggestions, optional focused searches,
+  local background-overlap explanations, and atomic local profile saving.
+- An attempted live validation with full professional context was blocked by
+  automatic review before execution. Revised the design to keep the complete
+  profile local and send only the selected search query to OpenAI.
+- Two subsequent keyword-only live tests returned HTTP 200 and five possible
+  profiles each: one company-focused query and one student-athlete query.
+- Browser checks verified suggestion selection, filtered sample results, profile
+  saving, and persistence on reload. Added tests for this increment.
+- A new FAST regression test caught the query builder still using the short
+  acronym when there was one expanded alias. Corrected it to search the full
+  organization name before committing.
+- No code in this increment is claimed as independently written by Takashi. The
+  feature direction and confirmation of the incoming status are his contributions.

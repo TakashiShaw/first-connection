@@ -22,6 +22,10 @@ static/app.js              Turn the returned JSON into readable result cards
 `static/styles.css` controls the appearance. `data/demo_profiles.json` contains
 only fictional people for a demonstration without API calls.
 
+`services/profile.py` validates and saves the professional profile.
+`GET /api/profile` and `PUT /api/profile` serve the editor. The actual background
+lives in the ignored `instance/profile.json`, outside the public source code.
+
 ## Run the prototype
 
 In the VS Code terminal, from this project folder:
@@ -57,9 +61,25 @@ endpoint returns only whether a key is configured, never the key itself.
 python -m unittest discover -s tests -v
 ```
 
-These five tests run on GitHub for every push, without real credentials or API
+These eight tests run on GitHub for every push, without real credentials or API
 charges. They cover CMU education versus employment, safe unique profile URLs,
-remote-search meaning, invented URLs, and API errors and sample/live separation.
+remote-search meaning, invented URLs, API errors and sample/live separation,
+keyword focus, profile persistence, and keeping the full background out of API calls.
+
+## Try your personalized searches
+
+1. Review the profile at the top of the app. It is editable and saved locally.
+2. Choose a career and location.
+3. Click a suggested keyword, or enter one company, skill, or shared experience.
+4. Run live discovery and review the keyword and background-overlap explanations.
+
+Only your search query goes to OpenAI; the saved resume profile stays local.
+Suggested keywords can be edited in the background form. This version has no
+automatic PDF upload or synchronization. The public repository uses a fictional
+example profile; your real background remains on this computer.
+
+After Python code changes, stop the existing terminal server with Control-C,
+run `python app.py` again in the activated environment, and refresh the browser.
 
 ## A useful next learning step
 

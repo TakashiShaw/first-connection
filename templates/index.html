@@ -29,6 +29,31 @@
       </aside>
     </section>
 
+    <section class="personal-context" aria-labelledby="profile-title">
+      <div class="profile-overview">
+        <div><p class="eyebrow">Built around your background</p><h2 id="profile-title">Your networking profile</h2></div>
+        <span id="profile-storage-label" class="profile-storage-label">Loading profile…</span>
+      </div>
+      <p id="profile-preview" class="profile-preview">Your professional background helps put each connection in context.</p>
+      <details id="profile-editor">
+        <summary>Review or edit your background</summary>
+        <p class="profile-explanation">Your background is saved on this computer and used locally to explain matches. Live search receives your search query, including the selected keyword and filters. Your full resume profile stays here.</p>
+        <form id="profile-form">
+          <div class="profile-grid">
+            <div><label for="profile-name">Display name</label><input id="profile-name" name="display_name" maxlength="120" required></div>
+            <div><label for="profile-school">School</label><input id="profile-school" name="school" maxlength="120"></div>
+            <div><label for="profile-education">Education and coursework</label><textarea id="profile-education" name="education" rows="3" maxlength="3000"></textarea></div>
+            <div><label for="profile-experience">Experience, including incoming roles</label><textarea id="profile-experience" name="experience" rows="5" maxlength="3000"></textarea></div>
+            <div><label for="profile-activities">Activities and shared experiences</label><textarea id="profile-activities" name="activities" rows="4" maxlength="3000"></textarea></div>
+            <div><label for="profile-projects">Projects</label><textarea id="profile-projects" name="projects" rows="4" maxlength="3000"></textarea></div>
+            <div><label for="profile-skills">Skills</label><textarea id="profile-skills" name="skills" rows="3" maxlength="3000"></textarea></div>
+            <div><label for="profile-keywords">Suggested keywords, separated by commas</label><textarea id="profile-keywords" name="keywords" rows="3"></textarea></div>
+          </div>
+          <div class="profile-save-row"><button class="secondary-button" type="submit">Save my background</button><p id="profile-feedback" role="status"></p></div>
+        </form>
+      </details>
+    </section>
+
     <div class="workspace">
       <aside class="search-panel" aria-labelledby="search-title">
         <div class="panel-heading"><span class="small-icon" aria-hidden="true">⌕</span><h2 id="search-title">Find your starting point</h2></div>
@@ -38,6 +63,12 @@
           <select id="career" name="career" required disabled><option>Loading options…</option></select>
           <label for="location">Location</label>
           <select id="location" name="location" required disabled><option>Loading options…</option></select>
+          <label for="keywords">Keyword or company <span class="optional-label">optional</span></label>
+          <input id="keywords" name="keywords" type="text" maxlength="120" placeholder="Company, shared experience, or skill">
+          <p class="keyword-help">Pick a suggestion from your profile, or type your own focus.</p>
+          <div id="keyword-suggestions" class="keyword-suggestions" aria-label="Keyword suggestions from your background"></div>
+          <button id="clear-keyword" class="clear-keyword" type="button" hidden>Clear keyword</button>
+          <label class="background-toggle"><input type="checkbox" name="use_profile" checked><span>Use my background to rank results</span></label>
           <fieldset>
             <legend>Search source</legend>
             <label class="mode-option"><input type="radio" name="mode" value="live" checked><span><strong>Live discovery</strong><small>Search public professional profiles</small></span></label>
@@ -50,7 +81,8 @@
         </form>
         <details class="matching-details">
           <summary>How are matches chosen?</summary>
-          <p>Career keywords come first. Explicit CMU education mentions add context. City mentions can include previous jobs, so current location always needs checking.</p>
+          <p>A keyword focuses the search on a company, shared experience, or skill. It replaces the required school filter, so useful people outside your school can appear.</p>
+          <p>With your background enabled, terms from your profile and school mentions help explain relevance. All overlaps need checking in the source profile.</p>
           <p>For remote exploration, we search across locations. A person's profile doesn't establish whether they offer remote internships.</p>
         </details>
       </aside>

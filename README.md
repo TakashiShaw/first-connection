@@ -1,6 +1,6 @@
 # First Connection
 
-Session 1 discovery prototype for the CMU final project. This is a development
+Personalized discovery prototype for the CMU final project. This is a development
 milestone, not the completed course submission.
 
 ## Student-written project description
@@ -20,7 +20,10 @@ remain to be written. These placeholders do not satisfy the final README require
 - Returned profile URLs checked against the search tool's source URLs.
 - Visible match reasons and AI-assisted summaries labeled as unverified.
 - An explicitly fictional sample mode that works without credentials or API calls.
-- Five meaningful automated tests and a GitHub Actions workflow.
+- A locally saved professional profile with an editor and keyword suggestions.
+- Keyword/company focus that can discover relevant people outside your school.
+- Local explanations of keyword overlap with your background.
+- Eight meaningful automated tests and a GitHub Actions workflow.
 
 ### Run locally
 
@@ -40,6 +43,30 @@ For live search, set `OPENAI_API_KEY` in a local `.env` file, using
 `.env.example` as the template. `OPENAI_MODEL` defaults to `gpt-5-mini`.
 Secrets remain server-side and `.env` is ignored. No keys are needed for tests
 or fictional demonstrations. Actual API access and billing must be available.
+
+### Personalization
+
+Open **Review or edit your background** to save education, experience, incoming
+roles, activities, projects, skills, and up to 16 suggested keyword phrases.
+The app saves this professional profile to `instance/profile.json`, which is
+ignored by Git. A new checkout starts with a clearly labeled fictional example.
+The actual local resume file and the personal profile are not published.
+
+Click a suggested keyword or type your own. With a focus, the query uses that
+company, skill, or shared experience instead of requiring the profile's school.
+Without a focus, the enabled school is the search anchor. Turning off **Use my
+background to rank results** removes school anchoring and background-overlap
+bonuses; the explicitly entered keyword still applies.
+
+Only the search query goes to OpenAI. The full professional profile stays local
+and is used to rank results and explain term overlap. Student-athlete searches
+include related phrases and football. `FAST` expands to Financial Analyst
+Student Training, avoiding matches on the ordinary word “fast.” All result
+claims and apparent shared experiences still need source verification.
+
+The initial profile was organized from a local resume during development. This
+version does not automatically parse new PDF uploads or synchronize resume edits.
+Use the profile editor to keep the saved background and suggestions current.
 
 ### Tests
 

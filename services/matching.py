@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 
 
 CAREERS = {
-    "finance": {"label": "Finance", "search": "finance", "terms": ["finance", "financial", "investment", "banking"]},
+    "finance": {"label": "Finance", "search": "finance", "terms": ["finance", "financial", "investment", "banking", "private equity"]},
     "consulting": {"label": "Consulting", "search": "consultant", "terms": ["consultant", "consulting"]},
     "analytics": {"label": "Business analytics", "search": "business analyst", "terms": ["analyst", "analytics", "data analysis"]},
     "sales": {"label": "Sales", "search": "sales", "terms": ["sales", "account executive", "business development"]},
@@ -40,8 +40,41 @@ def validate_filters(payload):
     return career, location, mode
 
 
-def build_query(career, location):
-    query = f'site:linkedin.com/in/ "Carnegie Mellon" {CAREERS[career]["search"]}'
+def normalize_keyword(value):
+    if not isinstance(value, str) or len(value) > 120:
+        raise ValueError("Use a keyword or phrase of up to 120 characters.")
+    value = " ".join(value.split()).replace('"', '')
+    if not re.fullmatch(r"[\w &’'.,()/+\-]*", value):
+        raise ValueError("Use ordinary words or a company name, without URLs or search operators.")
+    return value
+
+
+def keyword_aliases(keyword):
+    if keyword.casefold() == "fast":
+        return ["Financial Analyst Student Training"]
+    if keyword.casefold() in ("student athlete", "student-athlete", "collegiate athlete"):
+        return ["student athlete", "student-athlete", "collegiate athlete", "college athlete", "football"]
+    return [keyword]
+
+
+def mentions_keyword(text, keyword):
+    # Spaces and hyphens are equivalent for terms such as student-athlete.
+    normalized = " " + re.sub(r"[^\w]+", " ", text.casefold()).strip() + " "
+    return bool(keyword) and any(
+        " " + re.sub(r"[^\w]+", " ", alias.casefold()).strip() + " " in normalized
+        for alias in keyword_aliases(keyword)
+    )
+
+
+def build_query(career, location, keywords="", school="Carnegie Mellon"):
+    focus = normalize_keyword(keywords)
+    query = "site:linkedin.com/in/"
+    if focus:
+        aliases = keyword_aliases(focus)
+        query += " (" + " OR ".join(f'"{alias}"' for alias in aliases) + ")" if len(aliases) > 1 else f' "{aliases[0]}"'
+    elif school:
+        query += f' "{normalize_keyword(school)}"'
+    query += f' {CAREERS[career]["search"]}'
     # A professional's location does not tell us whether internships are remote.
     # For remote exploration, search broadly and make no remote-job claim.
     if location != "remote":
@@ -69,11 +102,12 @@ def canonical_profile_url(value, demo=False):
     return None
 
 
-def rank_profiles(results, career, location, demo=False):
+def rank_profiles(results, career, location, demo=False, keywords="", background_keywords=(), school="Carnegie Mellon"):
     """Order candidates with a small, visible set of evidence-based rules."""
     candidates, seen = [], set()
-    school = r"(?:carnegie mellon(?: university)?|tepper(?: school of business)?)"
-    education_pattern = rf"(?:education\s*[:\-]\s*{school}|{school}\s+(?:alum\w*|graduate)|(?:graduated from|degree from)\s+{school})"
+    school_pattern = r"(?:carnegie mellon(?: university)?|tepper(?: school of business)?)" if "carnegie mellon" in school.casefold() else re.escape(school.casefold())
+    education_pattern = rf"(?:education\s*[:\-]\s*{school_pattern}|{school_pattern}\s+(?:alum\w*|graduate)|(?:graduated from|degree from)\s+{school_pattern})"
+    school_label = "CMU" if "carnegie mellon" in school.casefold() else school
     for result in results:
         if not isinstance(result, dict):
             continue
@@ -84,21 +118,30 @@ def rank_profiles(results, career, location, demo=False):
         snippet = clean_text(result.get("description"))
         text = f"{title} {snippet}".lower()
         terms = [term for term in CAREERS[career]["terms"] if re.search(rf"\b{re.escape(term)}\b", text)]
-        # A profile with no evidence of the selected career area is not a match.
-        if not title or not terms:
+        focus_match = mentions_keyword(text, keywords)
+        # Explicit keywords broaden discovery beyond the school and career labels.
+        # However, we never claim a keyword match when only the query mentions it.
+        if not title or (keywords and not focus_match) or (not terms and not focus_match):
             continue
         seen.add(url)
-        reasons = [f"Career evidence: {', '.join(terms)}."]
-        score = 3
-        education = bool(re.search(education_pattern, text))
+        reasons = [f"Career evidence: {', '.join(terms)}."] if terms else ["The selected career area is not established by this summary."]
+        score = 3 if terms else 0
+        if focus_match:
+            score += 4
+            reasons.insert(0, f"Your search focus appears in the summary: {keywords} (or a related term).")
+        overlaps = [keyword for keyword in background_keywords if mentions_keyword(text, keyword)]
+        if overlaps:
+            score += min(len(overlaps), 3)
+            reasons.append(f"Terms also in your profile: {', '.join(overlaps[:3])}. Verify the shared context.")
+        education = bool(school and re.search(education_pattern, text))
         if education:
             score += 3
-            reasons.append("CMU education is mentioned in the summary; verify it in the profile.")
-        elif re.search(school, text):
+            reasons.append(f"{school_label} education is mentioned in the summary; verify it in the profile.")
+        elif school and re.search(school_pattern, text):
             score += 1
-            reasons.append("A CMU connection is mentioned; alumni status is unconfirmed.")
-        else:
-            reasons.append("CMU education is not established by this summary.")
+            reasons.append(f"A {school_label} connection is mentioned; alumni status is unconfirmed.")
+        elif school:
+            reasons.append(f"{school_label} education is not established by this summary.")
         location_mentioned = location != "remote" and LOCATIONS[location].lower() in text
         if location_mentioned:
             score += 1
@@ -114,6 +157,7 @@ def rank_profiles(results, career, location, demo=False):
             "reasons": reasons,
             "education_mentioned": education,
             "location_mentioned": location_mentioned,
+            "background_overlaps": overlaps,
             "score": score,
         })
     return sorted(candidates, key=lambda item: (-item["score"], item["title"].casefold()))[:10]

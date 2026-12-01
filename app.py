@@ -8,8 +8,9 @@ from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request
 from werkzeug.exceptions import BadRequest, UnsupportedMediaType
 
-from services.matching import CAREERS, LOCATIONS, build_query, rank_profiles, validate_filters
+from services.matching import CAREERS, LOCATIONS, build_query, normalize_keyword, rank_profiles, validate_filters
 from services import search
+from services.profile import load_profile, save_profile
 
 ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
@@ -20,7 +21,8 @@ def create_app(test_config=None):
     app.config.update(
         OPENAI_API_KEY=os.environ.get("OPENAI_API_KEY", "").strip(),
         OPENAI_MODEL=os.environ.get("OPENAI_MODEL", "gpt-5-mini"),
-        MAX_CONTENT_LENGTH=4096,
+        MAX_CONTENT_LENGTH=24576,
+        PROFILE_PATH=ROOT / "instance" / "profile.json",
     )
     if test_config:
         app.config.update(test_config)
@@ -40,11 +42,18 @@ def create_app(test_config=None):
     @app.post("/api/discover")
     def discover():
         try:
-            career, location, mode = validate_filters(request.get_json())
+            payload = request.get_json()
+            career, location, mode = validate_filters(payload)
+            keywords = normalize_keyword(payload.get("keywords", ""))
+            use_profile = payload.get("use_profile", True)
+            if not isinstance(use_profile, bool):
+                raise ValueError("Choose whether to use your profile.")
+            profile, _configured = load_profile(app.config["PROFILE_PATH"])
         except (ValueError, BadRequest, UnsupportedMediaType) as error:
             message = str(error) if isinstance(error, ValueError) else "Send a valid JSON search request."
             return jsonify({"error": message}), 400
-        query = build_query(career, location)
+        school = profile["school"] if use_profile else ""
+        query = build_query(career, location, keywords=keywords, school=school)
         try:
             if mode == "demo":
                 results = json.loads((ROOT / "data" / "demo_profiles.json").read_text())
@@ -55,9 +64,31 @@ def create_app(test_config=None):
         return jsonify({
             "mode": mode,
             "query": query if mode == "live" else None,
-            "profiles": rank_profiles(results, career, location, demo=mode == "demo"),
+            "profiles": rank_profiles(results, career, location, demo=mode == "demo", keywords=keywords,
+                                      background_keywords=profile["keywords"] if use_profile else (), school=school),
             "notice": "Fictional examples for exploring the workflow." if mode == "demo" else "AI-assisted search summaries are unverified. Check each linked source before outreach.",
         })
+
+    @app.get("/api/profile")
+    def get_profile():
+        try:
+            profile, configured = load_profile(app.config["PROFILE_PATH"])
+            return jsonify({"profile": profile, "configured": configured})
+        except ValueError as error:
+            return jsonify({"error": str(error)}), 503
+
+    @app.put("/api/profile")
+    def update_profile():
+        try:
+            # Reject edits if the existing file is unreadable, preserving recovery.
+            load_profile(app.config["PROFILE_PATH"])
+            profile = save_profile(app.config["PROFILE_PATH"], request.get_json())
+            return jsonify({"profile": profile, "configured": True})
+        except (ValueError, BadRequest, UnsupportedMediaType) as error:
+            message = str(error) if isinstance(error, ValueError) else "Send valid JSON profile fields."
+            return jsonify({"error": message}), 400
+        except OSError:
+            return jsonify({"error": "Your profile could not be saved. Please try again."}), 503
 
     @app.errorhandler(413)
     def oversized_request(_error):

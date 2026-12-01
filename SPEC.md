@@ -1,6 +1,6 @@
 # First Connection
 
-Status: session 1 — discovery prototype, not the finished submission.
+Status: session 2 — personalized discovery prototype, not the finished submission.
 
 ## The problem
 
@@ -69,3 +69,23 @@ and the repository contains a truthful record of this session. Database-backed
 contact management and final deployment are outside this milestone.
 
 This specification was organized with Codex assistance from Takashi's requests.
+
+## Personalization increment — December 1, 2026
+
+Takashi liked the initial results and requested a version catered to his resume,
+with keyword searches such as a particular company or student-athlete background.
+
+- Save a structured professional profile locally and allow review and editing.
+- Provide reusable, editable keyword suggestions from that profile.
+- With an explicit keyword, broaden beyond the original mandatory CMU filter.
+- Support student-athlete terminology variants and disambiguate organization names.
+- Match the selected focus against returned summaries, with source-verification language.
+- Use background term overlaps locally to explain ordering, without inventing shared facts.
+- Send only the search query to OpenAI; the full professional profile stays local.
+- Keep the raw resume, contact details, and personal profile outside the public repository.
+- Preserve explicitly incoming experience as incoming; do not claim completed work.
+- Add meaningful regression tests, verify the interface, and push this real increment.
+
+Automated PDF upload, resume synchronization, contact saving, and a database are
+outside this increment. The initial professional profile was organized from the
+user's local resume; new edits can be made through the profile form.

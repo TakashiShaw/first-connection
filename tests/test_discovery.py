@@ -1,10 +1,13 @@
 import json
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
 from app import create_app
 from services.matching import build_query, canonical_profile_url, rank_profiles
 from services.search import sourced_profiles
+from services.profile import load_profile, save_profile
 
 
 def profile(slug, description):
@@ -12,6 +15,11 @@ def profile(slug, description):
 
 
 class DiscoveryTests(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.profile_path = Path(self.directory.name) / "profile.json"
+
     def test_education_is_not_confused_with_employment(self):
         employee = profile("employee", "Finance. Works at Carnegie Mellon University in Dallas.")
         alumnus = profile("alumnus", "Finance. Education: Carnegie Mellon University. Dallas was a previous location.")
@@ -49,7 +57,7 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(sourced_profiles(json.dumps({"profiles": [found]}), []), [])
 
     def test_api_handles_bad_inputs_and_keeps_modes_separate(self):
-        client = create_app({"TESTING": True, "OPENAI_API_KEY": ""}).test_client()
+        client = create_app({"TESTING": True, "OPENAI_API_KEY": "", "PROFILE_PATH": self.profile_path}).test_client()
         config = client.get("/api/config").get_json()
         self.assertFalse(config["live_ready"])
         self.assertNotIn("OPENAI_API_KEY", config)
@@ -73,6 +81,64 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(live["mode"], "live")
         self.assertEqual(len(live["profiles"]), 1)
         self.assertIn("AI-assisted", live["notice"])
+
+    def test_keyword_focus_replaces_school_requirement_and_uses_aliases(self):
+        query = build_query("finance", "dallas", keywords="Example Capital", school="Carnegie Mellon")
+        self.assertIn('"Example Capital"', query)
+        self.assertNotIn("Carnegie Mellon", query)
+        relevant = profile("relevant", "Works at Example Capital in private equity. Dallas.")
+        unrelated = profile("unrelated", "Finance. Education: Carnegie Mellon University. Dallas.")
+        ranked = rank_profiles([unrelated, relevant], "finance", "dallas", keywords="Example Capital")
+        self.assertEqual([item["url"] for item in ranked], [relevant["url"]])
+        self.assertFalse(ranked[0]["education_mentioned"])
+        athlete = profile("athlete", "Former college football player now working in finance.")
+        ranked = rank_profiles([athlete], "finance", "remote", keywords="student athlete", background_keywords=["student athlete", "Python"])
+        self.assertEqual(ranked[0]["background_overlaps"], ["student athlete"])
+        self.assertTrue(any("Your search focus" in reason for reason in ranked[0]["reasons"]))
+        self.assertIn('"Financial Analyst Student Training"', build_query("finance", "remote", keywords="FAST"))
+        self.assertEqual(rank_profiles([profile("fast-worker", "A fast worker in finance.")], "finance", "remote", keywords="FAST"), [])
+
+    def test_professional_profile_persists_and_preserves_existing_data_on_errors(self):
+        initial, configured = load_profile(self.profile_path)
+        self.assertFalse(configured)
+        personal = dict(initial, display_name="Test student", experience="Example Capital — Incoming Winter Intern", keywords=["student athlete", "Python"])
+        saved = save_profile(self.profile_path, personal)
+        restored, configured = load_profile(self.profile_path)
+        self.assertTrue(configured)
+        self.assertEqual(restored, saved)
+        with self.assertRaises(ValueError):
+            save_profile(self.profile_path, dict(personal, keywords=[{}]))
+        self.assertEqual(load_profile(self.profile_path)[0], saved)
+
+    def test_profile_controls_context_and_bad_keywords_never_call_provider(self):
+        client = create_app({"TESTING": True, "OPENAI_API_KEY": "", "PROFILE_PATH": self.profile_path}).test_client()
+        data = client.get("/api/profile").get_json()
+        self.assertFalse(data["configured"])
+        personal = dict(data["profile"], display_name="Test student", keywords=["student athlete", "Python"])
+        self.assertEqual(client.put("/api/profile", json=personal).status_code, 200)
+        self.assertEqual(client.get("/api/profile").get_json()["profile"], personal)
+        filters = {"career":"finance", "location":"dallas", "mode":"live", "keywords":"Example Capital", "use_profile":True}
+        candidate = profile("candidate", "Finance at Example Capital. Education: Carnegie Mellon University. Dallas.")
+        with patch("services.search.search_public_profiles", return_value=[candidate]) as provider:
+            response = client.post("/api/discover", json=filters)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(len(provider.call_args.args), 3)
+            self.assertEqual(provider.call_args.kwargs, {})
+            self.assertNotIn(personal["display_name"], provider.call_args.args[0])
+            self.assertNotIn(personal["experience"], provider.call_args.args[0])
+            self.assertNotIn("Carnegie Mellon", provider.call_args.args[0])
+        with patch("services.search.search_public_profiles", return_value=[candidate]) as provider:
+            client.post("/api/discover", json=dict(filters, use_profile=False))
+            self.assertEqual(provider.call_args.kwargs, {})
+            self.assertEqual(len(provider.call_args.args), 3)
+        with patch("services.search.search_public_profiles") as provider:
+            for bad in [None, [], "x" * 121, "site:unrelated.test"]:
+                with self.subTest(keyword=bad):
+                    self.assertEqual(client.post("/api/discover", json=dict(filters, keywords=bad)).status_code, 400)
+            provider.assert_not_called()
+        self.profile_path.write_text("corrupt local profile")
+        self.assertEqual(client.put("/api/profile", json=personal).status_code, 400)
+        self.assertEqual(self.profile_path.read_text(), "corrupt local profile")
 
 
 if __name__ == "__main__":

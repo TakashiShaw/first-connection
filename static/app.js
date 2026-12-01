@@ -9,6 +9,67 @@ const count = document.querySelector('#result-count');
 const panel = document.querySelector('.results-panel');
 const state = document.querySelector('#connection-state');
 let configured = false;
+let currentProfile = null;
+const profileForm = document.querySelector('#profile-form');
+const keywordInput = document.querySelector('#keywords');
+const clearKeyword = document.querySelector('#clear-keyword');
+
+function updateKeyword() {
+  clearKeyword.hidden = !keywordInput.value.trim();
+  for (const chip of document.querySelectorAll('.keyword-chip')) {
+    chip.setAttribute('aria-pressed', String(chip.textContent === keywordInput.value));
+  }
+}
+
+function renderProfile(data) {
+  currentProfile = data.profile;
+  document.querySelector('#profile-title').textContent = `${currentProfile.display_name}'s networking profile`;
+  document.querySelector('#profile-storage-label').textContent = data.configured ? 'Saved on this computer' : 'Example profile · replace with your background';
+  const educationPreview = currentProfile.education.split('Coursework:')[0].trim();
+  const experiencePreview = currentProfile.experience.split('\n')[0].split('. ')[0];
+  document.querySelector('#profile-preview').textContent = [educationPreview, experiencePreview].filter(Boolean).join(' · ');
+  for (const field of ['display_name', 'school', 'education', 'experience', 'activities', 'projects', 'skills']) {
+    profileForm.elements[field].value = currentProfile[field];
+  }
+  profileForm.elements.keywords.value = currentProfile.keywords.join(', ');
+  const suggestions = document.querySelector('#keyword-suggestions');
+  suggestions.replaceChildren();
+  for (const keyword of currentProfile.keywords) {
+    const chip = element('button', 'keyword-chip', keyword);
+    chip.type = 'button';
+    chip.setAttribute('aria-pressed', 'false');
+    chip.addEventListener('click', () => { keywordInput.value = keyword; updateKeyword(); });
+    suggestions.append(chip);
+  }
+  updateKeyword();
+}
+
+keywordInput.addEventListener('input', updateKeyword);
+clearKeyword.addEventListener('click', () => { keywordInput.value = ''; updateKeyword(); keywordInput.focus(); });
+
+profileForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const feedback = document.querySelector('#profile-feedback');
+  const saveButton = profileForm.querySelector('button');
+  const payload = Object.fromEntries(new FormData(profileForm));
+  payload.keywords = payload.keywords.split(',').map(value => value.trim()).filter(Boolean);
+  saveButton.disabled = true;
+  button.disabled = true;
+  feedback.textContent = 'Saving…';
+  try {
+    const response = await fetch('/api/profile', {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Your background could not be saved.');
+    renderProfile(data);
+    feedback.textContent = 'Saved. Your next search will use this background.';
+    notice.textContent = 'Your background was updated. Run a new search to refresh your matches.';
+  } catch (failure) {
+    feedback.textContent = failure.message;
+  } finally {
+    saveButton.disabled = false;
+    button.disabled = false;
+  }
+});
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -64,9 +125,12 @@ function profileCard(profile, demo) {
 
 async function initialize() {
   try {
-    const response = await fetch('/api/config');
-    if (!response.ok) throw new Error('Could not load search options. Refresh to try again.');
-    const config = await response.json();
+    const [configResponse, profileResponse] = await Promise.all([fetch('/api/config'), fetch('/api/profile')]);
+    if (!configResponse.ok) throw new Error('Could not load search options. Refresh to try again.');
+    const profileData = await profileResponse.json();
+    if (!profileResponse.ok) throw new Error(profileData.error || 'Could not load your professional profile.');
+    const config = await configResponse.json();
+    renderProfile(profileData);
     configured = config.live_ready;
     for (const [id, choices] of [['career', config.careers], ['location', config.locations]]) {
       const select = document.getElementById(id);
@@ -87,13 +151,16 @@ form.addEventListener('change', updateMode);
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const payload = Object.fromEntries(new FormData(form));
+  payload.use_profile = form.elements.use_profile.checked;
   error.hidden = true;
   button.disabled = true;
   button.textContent = payload.mode === 'demo' ? 'Loading examples…' : 'Finding public profiles…';
   panel.setAttribute('aria-busy', 'true');
   // Freeze filters so a delayed response cannot be mistaken for newer choices.
-  const controls = form.querySelectorAll('input, select');
+  const controls = form.querySelectorAll('input, select, button');
   controls.forEach(control => { control.disabled = true; });
+  const profileSaveButton = profileForm.querySelector('button');
+  profileSaveButton.disabled = true;
   results.replaceChildren();
   empty.hidden = true;
   count.textContent = 'Searching';
@@ -107,9 +174,12 @@ form.addEventListener('submit', async (event) => {
     const demo = data.mode === 'demo';
     notice.textContent = data.notice;
     notice.classList.toggle('sample-notice', demo);
-    count.textContent = `${data.profiles.length} ${demo ? 'sample' : 'possible'} connections`;
+    count.textContent = `${data.profiles.length} ${demo ? 'sample' : 'possible'} connection${data.profiles.length === 1 ? '' : 's'}`;
     if (data.profiles.length === 0) {
-      results.append(element('div', 'no-results', 'No supported matches came back for this search. Try another career area or location.'));
+      const explanation = demo && payload.keywords
+        ? 'The fictional examples do not include that focus. Try “student athlete” in sample mode, or use live discovery.'
+        : 'No supported matches came back for this search. Try a broader keyword, another career area, or another location.';
+      results.append(element('div', 'no-results', explanation));
     } else {
       for (const profile of data.profiles) results.append(profileCard(profile, demo));
     }
@@ -123,6 +193,7 @@ form.addEventListener('submit', async (event) => {
   } finally {
     panel.setAttribute('aria-busy', 'false');
     controls.forEach(control => { control.disabled = false; });
+    profileSaveButton.disabled = false;
     button.disabled = false;
     updateMode();
   }
