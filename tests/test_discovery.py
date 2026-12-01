@@ -1,0 +1,79 @@
+import json
+import unittest
+from unittest.mock import patch
+
+from app import create_app
+from services.matching import build_query, canonical_profile_url, rank_profiles
+from services.search import sourced_profiles
+
+
+def profile(slug, description):
+    return {"title": f"{slug} — Finance professional", "url": f"https://www.linkedin.com/in/{slug}", "description": description}
+
+
+class DiscoveryTests(unittest.TestCase):
+    def test_education_is_not_confused_with_employment(self):
+        employee = profile("employee", "Finance. Works at Carnegie Mellon University in Dallas.")
+        alumnus = profile("alumnus", "Finance. Education: Carnegie Mellon University. Dallas was a previous location.")
+        ranked = rank_profiles([employee, alumnus], "finance", "dallas")
+        self.assertTrue(ranked[0]["education_mentioned"])
+        self.assertFalse(ranked[1]["education_mentioned"])
+        self.assertTrue(any("unconfirmed" in reason for reason in ranked[1]["reasons"]))
+        self.assertTrue(any("confirm their current location" in reason for reason in ranked[0]["reasons"]))
+
+    def test_profile_urls_are_filtered_and_deduplicated(self):
+        valid = profile("valid", "Finance at a company.")
+        duplicate = dict(valid, url=valid["url"] + "/?utm_source=test")
+        invalid = [dict(valid, url=url) for url in [
+            "javascript:alert(1)", "https://linkedin.com.attacker.test/in/person",
+            "https://www.linkedin.com/jobs/view/123", "https://user:secret@linkedin.com/in/person",
+            "https://example.com/people/example",
+        ]]
+        self.assertEqual(len(rank_profiles([valid, duplicate, *invalid], "finance", "dallas")), 1)
+        self.assertIsNone(canonical_profile_url("https://example.com/people/example"))
+        self.assertIsNotNone(canonical_profile_url("https://example.com/people/example", demo=True))
+
+    def test_remote_exploration_does_not_claim_remote_jobs(self):
+        query = build_query("finance", "remote")
+        self.assertNotIn("remote", query.lower())
+        ranked = rank_profiles([profile("person", "Finance. Education: Carnegie Mellon University.")], "finance", "remote")
+        self.assertFalse(ranked[0]["location_mentioned"])
+        self.assertTrue(any("availability is unknown" in reason for reason in ranked[0]["reasons"]))
+        self.assertEqual(rank_profiles([profile("person", "A teacher with no career match.")], "sales", "dallas"), [])
+
+    def test_generated_urls_require_search_source_support(self):
+        found = profile("found", "Finance.")
+        invented = profile("invented", "Finance.")
+        items = [{"type": "web_search_call", "action": {"sources": [{"type": "url", "url": found["url"] + "/"}]}}]
+        self.assertEqual(sourced_profiles(json.dumps({"profiles": [found, invented]}), items), [found])
+        self.assertEqual(sourced_profiles(json.dumps({"profiles": [found]}), []), [])
+
+    def test_api_handles_bad_inputs_and_keeps_modes_separate(self):
+        client = create_app({"TESTING": True, "OPENAI_API_KEY": ""}).test_client()
+        config = client.get("/api/config").get_json()
+        self.assertFalse(config["live_ready"])
+        self.assertNotIn("OPENAI_API_KEY", config)
+        filters = {"career": "finance", "location": "dallas", "mode": "live"}
+        missing = client.post("/api/discover", json=filters)
+        self.assertEqual(missing.status_code, 503)
+        self.assertNotIn("profiles", missing.get_json())
+        for invalid in [[], dict(filters, career=[]), dict(filters, location="unknown"), dict(filters, mode="guess")]:
+            with self.subTest(invalid=invalid):
+                self.assertEqual(client.post("/api/discover", json=invalid).status_code, 400)
+        self.assertEqual(client.post("/api/discover", data="not-json", content_type="application/json").status_code, 400)
+        with patch("services.search.search_public_profiles") as provider:
+            demo = client.post("/api/discover", json=dict(filters, mode="demo")).get_json()
+            provider.assert_not_called()
+        self.assertEqual(demo["mode"], "demo")
+        self.assertIsNone(demo["query"])
+        self.assertGreater(len(demo["profiles"]), 0)
+        self.assertTrue(all("Fictional example" in item["summary"] for item in demo["profiles"]))
+        with patch("services.search.search_public_profiles", return_value=[profile("live", "Finance. Dallas.")]):
+            live = client.post("/api/discover", json=filters).get_json()
+        self.assertEqual(live["mode"], "live")
+        self.assertEqual(len(live["profiles"]), 1)
+        self.assertIn("AI-assisted", live["notice"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Discover professional connections and understand your first networking step.">
+  <title>First Connection</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#discover">Skip to discovery</a>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="First Connection home"><span class="brand-mark" aria-hidden="true">fc</span>First Connection<span class="prototype">Prototype</span></a>
+    <span class="season">Your summer 2027 starts with a conversation</span>
+  </header>
+  <main id="discover">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">A little direction. A real first step.</p>
+        <h1>Find people.<br><span>Start a conversation.</span></h1>
+        <p class="intro-copy">Explore careers through people who have been there.<br class="desktop-break"> Find a connection, see the context, and decide who to reach out to.</p>
+      </div>
+      <aside class="coach" aria-labelledby="coach-title">
+        <span class="coach-label">A note before you start</span>
+        <h2 id="coach-title">You can be curious first.</h2>
+        <p>You don't need your career figured out to ask someone about theirs. Start with a question about their experience.</p>
+        <a href="https://www.cmu.edu/career/documents/quick-tips/informational_interview_guide_24.pdf" target="_blank" rel="noopener noreferrer">CMU's guide to networking conversations</a>
+      </aside>
+    </section>
+
+    <div class="workspace">
+      <aside class="search-panel" aria-labelledby="search-title">
+        <div class="panel-heading"><span class="small-icon" aria-hidden="true">⌕</span><h2 id="search-title">Find your starting point</h2></div>
+        <p class="muted">Explore one direction at a time.</p>
+        <form id="search-form">
+          <label for="career">Career area</label>
+          <select id="career" name="career" required disabled><option>Loading options…</option></select>
+          <label for="location">Location</label>
+          <select id="location" name="location" required disabled><option>Loading options…</option></select>
+          <fieldset>
+            <legend>Search source</legend>
+            <label class="mode-option"><input type="radio" name="mode" value="live" checked><span><strong>Live discovery</strong><small>Search public professional profiles</small></span></label>
+            <label class="mode-option"><input type="radio" name="mode" value="demo"><span><strong>Sample demonstration</strong><small>Fictional people to try the workflow</small></span></label>
+          </fieldset>
+          <p id="connection-state" class="connection-state" role="status">Checking search connection…</p>
+          <button id="search-button" class="primary-button" type="submit" disabled>Find people</button>
+          <p id="search-help" class="fine-print">Live searches use your OpenAI API account. Public information may be incomplete or outdated.</p>
+          <p id="form-error" class="error-message" role="alert" hidden></p>
+        </form>
+        <details class="matching-details">
+          <summary>How are matches chosen?</summary>
+          <p>Career keywords come first. Explicit CMU education mentions add context. City mentions can include previous jobs, so current location always needs checking.</p>
+          <p>For remote exploration, we search across locations. A person's profile doesn't establish whether they offer remote internships.</p>
+        </details>
+      </aside>
+
+      <section class="results-panel" aria-labelledby="results-title" aria-busy="false">
+        <div class="results-heading"><div><p class="eyebrow">People worth exploring</p><h2 id="results-title">Your next connection</h2></div><span id="result-count" class="count-label">Ready when you are</span></div>
+        <p id="results-notice" class="results-notice" aria-live="polite">Choose a career area and location to begin.</p>
+        <div id="results"></div>
+        <div id="empty-state" class="empty-state">
+          <div class="connection-illustration" aria-hidden="true"><span>you</span><i></i><span>hello</span></div>
+          <h3>A connection starts with context.</h3>
+          <p>Find a few people whose experience interests you.<br>We'll help you see why they might be a useful starting point.</p>
+          <span class="empty-caption">CMU connections · Career context · Clear next steps</span>
+        </div>
+      </section>
+    </div>
+    <footer><span>First Connection · Discovery prototype</span><span>Review the source. Make the connection your own.</span></footer>
+  </main>
+  <noscript>This prototype needs JavaScript to submit searches and display results.</noscript>
+</body>
+</html>
