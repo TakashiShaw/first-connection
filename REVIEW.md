@@ -113,3 +113,25 @@ Two successful trials do not guarantee repeated search quality or verify every
 biographical claim. Search output can vary. Contact notes, the full resume
 profile, and the API key remain local. CI for the correction is checked after
 the commit and reported in chat.
+
+## Optional CMU education filter review — December 1, 2026
+
+Reviewer: the implementing Codex assistant; this remains a self-review.
+
+- All eighteen tests passed. Added coverage for CMU/Tepper education versus
+  employment, other schools, negated and unverified education, independent
+  background ranking, keyword combinations, invalid checkbox values, and a
+  useful empty-result message. JavaScript syntax checks passed.
+- Browser QA confirmed that the checkbox starts off. The finance/Dallas sample
+  search displayed three examples with it off and two with it on. Adding the
+  student-athlete keyword while background ranking was off left one example.
+- One live Business analytics / Dallas search with CMU education only on and
+  background ranking off displayed two possible profiles with CMU education
+  mentions and the matching visible search scope. No console errors were seen.
+- The QA server used isolated contact storage and was stopped after verification.
+
+This is a summary-evidence filter, not independent degree verification. Its
+conservative phrase rules may miss valid education descriptions; claims in AI
+summaries still need checking in the source. No full resume or contact notes
+were transmitted. The public source excludes all local private storage. GitHub
+CI is verified after committing and reported in chat.

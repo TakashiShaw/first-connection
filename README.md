@@ -25,7 +25,7 @@ remain to be written. These placeholders do not satisfy the final README require
 - Local explanations of keyword overlap with your background.
 - A local SQLite contact book with notes, outreach status, and editable dates.
 - Suggested next actions, a due list, and separate fictional practice contacts.
-- Sixteen meaningful automated tests and a GitHub Actions workflow.
+- Eighteen meaningful automated tests and a GitHub Actions workflow.
 
 ### Run locally
 
@@ -59,6 +59,14 @@ or shared experience to the chosen career and location. Without a focus, the
 search covers your career and location across schools. **Use my background to
 rank results** adds local school and background-overlap bonuses; it does not
 restrict the search to your school. Turning it off removes those bonuses.
+
+Check **CMU education only** to add an explicit education requirement. It is off
+by default and works independently of background ranking, including alongside a
+keyword. The query targets CMU, and returned summaries must mention CMU or Tepper
+education. Employment at CMU alone, negated education claims, and unverified
+education phrases do not qualify. The filter can miss people whose education
+is absent from search summaries; every apparent education match still needs
+verification in the source profile. Turn it off to search broadly again.
 
 Business analytics covers business analyst, business analytics, data analyst,
 and business intelligence terminology. The results show a readable search scope.

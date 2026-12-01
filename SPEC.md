@@ -130,3 +130,21 @@ reproduced. The hidden restriction still contradicted the apparent form scope.
   when a completed search displays no profiles. Retain source-link validation.
 - Keep one paid request per explicit live search; do not add automatic retries.
 - Cover these behaviors with regression tests and verify a live browser search.
+
+## Optional CMU education filter — December 1, 2026
+
+Takashi asked to retain CMU education as an optional addition to a search.
+
+- Add an unchecked-by-default CMU education only checkbox.
+- Make this requirement independent of background ranking and compatible with
+  career, city, and keyword choices. Do not silently add or remove it.
+- Target CMU in the query and require an education mention in the returned
+  summary. CMU employment alone and uncertain or negated education do not qualify.
+- Show the selected school scope and suggest turning it off when a narrow search
+  is empty. Retain source-link checks and source-verification language.
+- Check the combined behavior in tests and the browser, then push the increment.
+
+Education filtering uses conservative text evidence from search summaries. It
+does not independently verify a degree or distinguish alumni from current
+students in every case. Missing public education evidence can exclude valid
+connections; the broader option remains available.

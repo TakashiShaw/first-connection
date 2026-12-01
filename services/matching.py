@@ -66,13 +66,15 @@ def mentions_keyword(text, keyword):
     )
 
 
-def build_query(career, location, keywords=""):
-    """Search the chosen filters; background influences local ranking only."""
+def build_query(career, location, keywords="", cmu_only=False):
+    """School limits are explicit; background influences local ranking only."""
     focus = normalize_keyword(keywords)
     query = "site:linkedin.com/in/"
     if focus:
         aliases = keyword_aliases(focus)
         query += " (" + " OR ".join(f'"{alias}"' for alias in aliases) + ")" if len(aliases) > 1 else f' "{aliases[0]}"'
+    if cmu_only:
+        query += ' "Carnegie Mellon" (education OR alumni OR graduate)'
     query += f' {CAREERS[career]["search"]}'
     # A professional's location does not tell us whether internships are remote.
     # For remote exploration, search broadly and make no remote-job claim.
@@ -101,11 +103,26 @@ def canonical_profile_url(value, demo=False):
     return None
 
 
-def rank_profiles(results, career, location, demo=False, keywords="", background_keywords=(), school="Carnegie Mellon"):
+def school_pattern(school):
+    return r"(?:carnegie mellon(?: university)?|tepper(?: school of business)?)" if "carnegie mellon" in school.casefold() else re.escape(school.casefold())
+
+
+def mentions_education(text, school):
+    """Require an education phrase, excluding negated or unverified mentions."""
+    if not school:
+        return False
+    name = school_pattern(school)
+    pattern = rf"(?:education\s*[:\-]\s*{name}|{name}\s+(?:alum\w*|graduate|student)|(?:graduated from|degree from|studied at|attended)\s+{name})"
+    for clause in re.split(r"[.;\n]", text.casefold()):
+        if re.search(pattern, clause) and not re.search(r"\b(?:not|no|never|unverified|unconfirmed|unknown|unclear)\b", clause):
+            return True
+    return False
+
+
+def rank_profiles(results, career, location, demo=False, keywords="", background_keywords=(), school="Carnegie Mellon", cmu_only=False):
     """Order candidates with a small, visible set of evidence-based rules."""
     candidates, seen = [], set()
-    school_pattern = r"(?:carnegie mellon(?: university)?|tepper(?: school of business)?)" if "carnegie mellon" in school.casefold() else re.escape(school.casefold())
-    education_pattern = rf"(?:education\s*[:\-]\s*{school_pattern}|{school_pattern}\s+(?:alum\w*|graduate)|(?:graduated from|degree from)\s+{school_pattern})"
+    name_pattern = school_pattern(school)
     school_label = "CMU" if "carnegie mellon" in school.casefold() else school
     for result in results:
         if not isinstance(result, dict):
@@ -122,6 +139,9 @@ def rank_profiles(results, career, location, demo=False, keywords="", background
         # However, we never claim a keyword match when only the query mentions it.
         if not title or (keywords and not focus_match) or (not terms and not focus_match):
             continue
+        cmu_education = mentions_education(text, "Carnegie Mellon")
+        if cmu_only and not cmu_education:
+            continue
         seen.add(url)
         reasons = [f"Career evidence: {', '.join(terms)}."] if terms else ["The selected career area is not established by this summary."]
         score = 3 if terms else 0
@@ -132,15 +152,17 @@ def rank_profiles(results, career, location, demo=False, keywords="", background
         if overlaps:
             score += min(len(overlaps), 3)
             reasons.append(f"Terms also in your profile: {', '.join(overlaps[:3])}. Verify the shared context.")
-        education = bool(school and re.search(education_pattern, text))
+        education = mentions_education(text, school)
         if education:
             score += 3
             reasons.append(f"{school_label} education is mentioned in the summary; verify it in the profile.")
-        elif school and re.search(school_pattern, text):
+        elif school and re.search(name_pattern, text):
             score += 1
             reasons.append(f"A {school_label} connection is mentioned; alumni status is unconfirmed.")
         elif school:
             reasons.append(f"{school_label} education is not established by this summary.")
+        if cmu_only and not (education and "carnegie mellon" in school.casefold()):
+            reasons.append("CMU education is mentioned in the summary; verify it in the profile.")
         location_mentioned = location != "remote" and LOCATIONS[location].lower() in text
         if location_mentioned:
             score += 1
@@ -155,6 +177,7 @@ def rank_profiles(results, career, location, demo=False, keywords="", background
             "summary": snippet or "No summary was provided. Open the profile to review it.",
             "reasons": reasons,
             "education_mentioned": education,
+            "cmu_education_mentioned": cmu_education,
             "location_mentioned": location_mentioned,
             "background_overlaps": overlaps,
             "score": score,

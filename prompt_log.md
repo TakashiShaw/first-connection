@@ -166,3 +166,27 @@ all i did was business analytics in dallas
   browser search for Business analytics / Dallas returned five possible profiles.
   Source claims still require the user's review. No personal contact data was
   published or sent with the search, and no student code authorship is claimed.
+
+## Optional CMU education filter — December 1, 2026
+
+### User request, verbatim
+
+```text
+am i still able to have the cmu education add able?
+```
+
+### Implementation and verification (AI-generated factual notes)
+
+- Added an optional CMU education only checkbox, off by default, separate from
+  background ranking. It combines with career, location, and keyword filters.
+- Added CMU education terms to the query only when explicitly selected. Required
+  a CMU/Tepper education mention locally, excluding employment-only, negated,
+  and unverified education descriptions. Preserved source-link checks.
+- Showed the selected school scope and kept broad searches available by
+  unchecking the option. Empty narrow searches explain how to broaden again.
+- All eighteen tests and JavaScript syntax checks passed. Sample browser checks
+  verified the toggle and keyword combination independently of background ranking.
+  One live Business analytics / Dallas query with the filter on displayed two
+  possible profiles. Their education claims still require source verification.
+- No student implementation authorship is claimed for this increment. The
+  request to retain optional CMU education filtering was Takashi's contribution.

@@ -74,7 +74,9 @@
           <div id="keyword-suggestions" class="keyword-suggestions" aria-label="Keyword suggestions from your background"></div>
           <button id="clear-keyword" class="clear-keyword" type="button" hidden>Clear keyword</button>
           <label class="background-toggle"><input type="checkbox" name="use_profile" checked><span>Use my background to rank results</span></label>
-          <p class="keyword-help">Searches include people from any school. Your background helps order the results.</p>
+          <p class="keyword-help">Your background helps order results. Use the education filter below to narrow your search.</p>
+          <label class="background-toggle"><input type="checkbox" name="cmu_only" aria-describedby="cmu-filter-help"><span>CMU education only</span></label>
+          <p id="cmu-filter-help" class="keyword-help">Off by default. When checked, results must mention CMU education. A CMU job alone does not qualify; verify education in the source profile.</p>
           <fieldset>
             <legend>Search source</legend>
             <label class="mode-option"><input type="radio" name="mode" value="live" checked><span><strong>Live discovery</strong><small>Search public professional profiles</small></span></label>
@@ -89,6 +91,7 @@
           <summary>How are matches chosen?</summary>
           <p>A keyword focuses the search on a company, shared experience, or skill. Without a keyword, we search your selected career and location across schools.</p>
           <p>With your background enabled, terms from your profile and school mentions help explain relevance. All overlaps need checking in the source profile.</p>
+          <p>CMU education only adds a school requirement independently of background ranking. It also works alongside a keyword. It can return fewer results when education is missing from public search summaries.</p>
           <p>For remote exploration, we search across locations. A person's profile doesn't establish whether they offer remote internships.</p>
         </details>
       </aside>

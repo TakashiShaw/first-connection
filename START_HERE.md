@@ -76,13 +76,15 @@ endpoint returns only whether a key is configured, never the key itself.
 python -m unittest discover -s tests -v
 ```
 
-These sixteen tests run on GitHub for every push, without real credentials or API
+These eighteen tests run on GitHub for every push, without real credentials or API
 charges. They cover CMU education versus employment, safe unique profile URLs,
 remote-search meaning, invented URLs, API errors and sample/live separation,
 keyword focus, profile persistence, keeping the full background out of API calls,
 contact persistence, duplicate saves, invalid edits, calendar boundaries,
 practice/live separation, unavailable storage, searches without hidden school
 requirements, and explanations for the different empty-result cases.
+They also cover the explicit CMU education filter, keyword combinations,
+independence from background ranking, and employment/uncertainty exclusions.
 
 ## Try your personalized searches
 
@@ -96,6 +98,12 @@ Your background affects ranking only. The search scope appears above the result
 cards. Business analytics includes related business analyst, data analyst, and
 business intelligence titles. If the result is empty, the message distinguishes
 no suggestions, unconfirmed source links, and nonmatching summaries.
+
+For a school-focused search, check **CMU education only** below the background
+ranking option. It is off by default. You can combine it with a keyword such as
+student athlete. It requires a CMU/Tepper education mention in the summary;
+employment at the university alone does not qualify. Verify the education in
+the source profile. Uncheck it and run another search to include all schools.
 
 Only your search query goes to OpenAI; the saved resume profile stays local.
 Suggested keywords can be edited in the background form. This version has no

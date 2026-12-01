@@ -147,6 +147,7 @@ form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const payload = Object.fromEntries(new FormData(form));
   payload.use_profile = form.elements.use_profile.checked;
+  payload.cmu_only = form.elements.cmu_only.checked;
   error.hidden = true;
   button.disabled = true;
   button.textContent = payload.mode === 'demo' ? 'Loading examples…' : 'Finding public profiles…';
@@ -171,13 +172,13 @@ form.addEventListener('submit', async (event) => {
     notice.textContent = data.notice;
     notice.classList.toggle('sample-notice', demo);
     const scope = document.querySelector('#search-scope');
-    scope.textContent = demo ? '' : `Searched: ${data.scope}`;
-    scope.hidden = demo;
+    scope.textContent = `${demo ? 'Sample filters' : 'Searched'}: ${data.scope}`;
+    scope.hidden = false;
     count.textContent = `${data.profiles.length} ${demo ? 'sample' : 'possible'} connection${data.profiles.length === 1 ? '' : 's'}`;
     if (data.profiles.length === 0) {
       const explanation = demo && payload.keywords
         ? 'The fictional examples do not include that focus. Try “student athlete” in sample mode, or use live discovery.'
-        : demo ? 'No fictional examples match this career area.'
+        : demo ? `No fictional examples match these filters.${payload.cmu_only ? ' Turn off CMU education only to include examples with unconfirmed education.' : ''}`
         : data.empty_message;
       results.append(element('div', 'no-results', explanation));
     } else {

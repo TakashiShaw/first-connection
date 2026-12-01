@@ -50,12 +50,15 @@ def create_app(test_config=None):
             use_profile = payload.get("use_profile", True)
             if not isinstance(use_profile, bool):
                 raise ValueError("Choose whether to use your profile.")
+            cmu_only = payload.get("cmu_only", False)
+            if not isinstance(cmu_only, bool):
+                raise ValueError("Choose whether to require CMU education.")
             profile, _configured = load_profile(app.config["PROFILE_PATH"])
         except (ValueError, BadRequest, UnsupportedMediaType) as error:
             message = str(error) if isinstance(error, ValueError) else "Send a valid JSON search request."
             return jsonify({"error": message}), 400
         school = profile["school"] if use_profile else ""
-        query = build_query(career, location, keywords=keywords)
+        query = build_query(career, location, keywords=keywords, cmu_only=cmu_only)
         try:
             if mode == "demo":
                 results = json.loads((ROOT / "data" / "demo_profiles.json").read_text())
@@ -66,7 +69,7 @@ def create_app(test_config=None):
         except search.SearchError as error:
             return jsonify({"error": str(error)}), error.status
         profiles = rank_profiles(results, career, location, demo=mode == "demo", keywords=keywords,
-                                 background_keywords=profile["keywords"] if use_profile else (), school=school)
+                                 background_keywords=profile["keywords"] if use_profile else (), school=school, cmu_only=cmu_only)
         empty_reason, empty_message = None, None
         if not profiles and mode == "live":
             if not generated_count:
@@ -77,13 +80,19 @@ def create_app(test_config=None):
                 empty_message = "The search suggested profiles, but their links could not be confirmed against its sources. We left those results out. Try the search again."
             else:
                 empty_reason = "no_matching_summaries"
-                empty_message = "Profiles with supported links came back, but their summaries did not establish your selected career or keyword. Try a related keyword or another search."
+                empty_message = ("Profiles with supported links came back, but their summaries did not establish all your selected filters, including CMU education."
+                                 if cmu_only else "Profiles with supported links came back, but their summaries did not establish your selected career or keyword. Try a related keyword or another search.")
+            if cmu_only:
+                empty_message += " CMU education only is on. Turn it off to include people from other schools or with unconfirmed education."
         scope = f"{CAREERS[career]['label']} · {LOCATIONS[location]}"
-        scope += f" · Keyword: {keywords}" if keywords else " · All schools"
+        scope += " · CMU education only" if cmu_only else " · All schools"
+        if keywords:
+            scope += f" · Keyword: {keywords}"
         return jsonify({
             "mode": mode,
             "query": query if mode == "live" else None,
             "scope": scope,
+            "cmu_only": cmu_only,
             "profiles": profiles,
             "search_stats": {"suggested": generated_count, "source_supported": len(results), "displayed": len(profiles)} if mode == "live" else None,
             "empty_reason": empty_reason,

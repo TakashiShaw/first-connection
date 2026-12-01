@@ -188,6 +188,50 @@ class DiscoveryTests(unittest.TestCase):
                 self.assertEqual(data['search_stats']['suggested'], report['generated_count'])
                 provider.assert_called_once()
 
+    def test_cmu_filter_requires_education_rather_than_employment_or_uncertainty(self):
+        descriptions = {
+            'alumnus': 'Finance. Education: Carnegie Mellon University. Dallas.',
+            'tepper': 'Finance. Tepper School of Business graduate. Dallas.',
+            'employee': 'Finance. Works at Carnegie Mellon University in Dallas.',
+            'other-school': 'Finance. Education: University of Texas at Dallas.',
+            'negated': 'Finance. Not a Carnegie Mellon University alumnus. Dallas.',
+            'unverified': 'Finance. Education: Carnegie Mellon University unverified. Dallas.',
+        }
+        results = [profile(slug, description) for slug, description in descriptions.items()]
+        broad = rank_profiles(results, 'finance', 'dallas', school='')
+        self.assertEqual(len(broad), len(results))
+        focused = rank_profiles(results, 'finance', 'dallas', school='', cmu_only=True)
+        self.assertEqual({item['url'] for item in focused}, {profile(slug, '')['url'] for slug in ['alumnus','tepper']})
+        self.assertTrue(all(item['cmu_education_mentioned'] for item in focused))
+        self.assertTrue(all(not item['education_mentioned'] for item in focused))  # Profile ranking was disabled.
+        self.assertTrue(all(any('verify it' in reason for reason in item['reasons']) for item in focused))
+
+    def test_cmu_filter_is_explicit_combines_with_keywords_and_validates_input(self):
+        client = create_app({'TESTING':True, 'PROFILE_PATH':self.profile_path}).test_client()
+        filters = {'career':'finance','location':'dallas','mode':'live','keywords':'Example Capital','use_profile':False,'cmu_only':True}
+        alumnus = profile('alumnus', 'Finance at Example Capital. Education: Carnegie Mellon University. Dallas.')
+        employee = profile('employee', 'Finance at Example Capital. Works at Carnegie Mellon University. Dallas.')
+        unrelated = profile('unrelated', 'Finance at Another Capital. Carnegie Mellon University graduate. Dallas.')
+        with patch('services.search.search_public_profiles', return_value=search_report([alumnus,employee,unrelated])) as provider:
+            data = client.post('/api/discover', json=filters).get_json()
+        self.assertEqual([item['url'] for item in data['profiles']], [alumnus['url']])
+        self.assertIn('"Carnegie Mellon"', provider.call_args.args[0])
+        self.assertIn('"Example Capital"', provider.call_args.args[0])
+        self.assertTrue(data['cmu_only'])
+        self.assertIn('CMU education only', data['scope'])
+        self.assertIn('Keyword: Example Capital', data['scope'])
+        self.assertNotIn('All schools', data['scope'])
+        with patch('services.search.search_public_profiles', return_value=search_report([employee])):
+            empty = client.post('/api/discover', json=filters).get_json()
+        self.assertEqual(empty['profiles'], [])
+        self.assertIn('all your selected filters', empty['empty_message'])
+        self.assertIn('Turn it off', empty['empty_message'])
+        with patch('services.search.search_public_profiles') as provider:
+            for bad in [None, 'true', 1, []]:
+                with self.subTest(cmu_only=bad):
+                    self.assertEqual(client.post('/api/discover', json=dict(filters,cmu_only=bad)).status_code,400)
+            provider.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
