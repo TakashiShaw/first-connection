@@ -45,7 +45,7 @@ def create_app(test_config=None):
     def discover():
         try:
             payload = request.get_json()
-            career, location, mode = validate_filters(payload)
+            careers, location, mode = validate_filters(payload)
             keywords = normalize_keyword(payload.get("keywords", ""))
             use_profile = payload.get("use_profile", True)
             if not isinstance(use_profile, bool):
@@ -58,7 +58,7 @@ def create_app(test_config=None):
             message = str(error) if isinstance(error, ValueError) else "Send a valid JSON search request."
             return jsonify({"error": message}), 400
         school = profile["school"] if use_profile else ""
-        query = build_query(career, location, keywords=keywords, cmu_only=cmu_only)
+        query = build_query(careers, location, keywords=keywords, cmu_only=cmu_only)
         try:
             if mode == "demo":
                 results = json.loads((ROOT / "data" / "demo_profiles.json").read_text())
@@ -68,7 +68,7 @@ def create_app(test_config=None):
                 results, generated_count = report["profiles"], report["generated_count"]
         except search.SearchError as error:
             return jsonify({"error": str(error)}), error.status
-        profiles = rank_profiles(results, career, location, demo=mode == "demo", keywords=keywords,
+        profiles = rank_profiles(results, careers, location, demo=mode == "demo", keywords=keywords,
                                  background_keywords=profile["keywords"] if use_profile else (), school=school, cmu_only=cmu_only)
         empty_reason, empty_message = None, None
         if not profiles and mode == "live":
@@ -84,7 +84,7 @@ def create_app(test_config=None):
                                  if cmu_only else "Profiles with supported links came back, but their summaries did not establish your selected career or keyword. Try a related keyword or another search.")
             if cmu_only:
                 empty_message += " CMU education only is on. Turn it off to include people from other schools or with unconfirmed education."
-        scope = f"{CAREERS[career]['label']} · {LOCATIONS[location]}"
+        scope = f"{', '.join(CAREERS[area]['label'] for area in careers)} · {LOCATIONS[location]}"
         scope += " · CMU education only" if cmu_only else " · All schools"
         if keywords:
             scope += f" · Keyword: {keywords}"
@@ -93,6 +93,7 @@ def create_app(test_config=None):
             "query": query if mode == "live" else None,
             "scope": scope,
             "cmu_only": cmu_only,
+            "careers": careers,
             "profiles": profiles,
             "search_stats": {"suggested": generated_count, "source_supported": len(results), "displayed": len(profiles)} if mode == "live" else None,
             "empty_reason": empty_reason,

@@ -232,6 +232,43 @@ class DiscoveryTests(unittest.TestCase):
                     self.assertEqual(client.post('/api/discover', json=dict(filters,cmu_only=bad)).status_code,400)
             provider.assert_not_called()
 
+    def test_multiple_areas_match_any_selected_area_without_duplicate_profiles(self):
+        results = [
+            {'title':'Test Finance Person','url':'https://www.linkedin.com/in/test-finance','description':'Investment banking in Dallas.'},
+            {'title':'Test Consulting Person','url':'https://www.linkedin.com/in/test-consulting','description':'Strategy consultant in Dallas.'},
+            {'title':'Test Both Person','url':'https://www.linkedin.com/in/test-both','description':'Finance consultant in Dallas.'},
+            {'title':'Test Sales Person','url':'https://www.linkedin.com/in/test-sales','description':'Account executive in Dallas.'},
+        ]
+        ranked = rank_profiles([*results, results[2]], ['finance','consulting'], 'dallas', school='')
+        self.assertEqual({item['url'] for item in ranked}, {item['url'] for item in results[:3]})
+        both = next(item for item in ranked if item['url'] == results[2]['url'])
+        self.assertEqual(both['matched_careers'], ['Finance','Consulting'])
+        self.assertTrue(any('Finance, Consulting' in reason for reason in both['reasons']))
+        self.assertEqual(len(ranked), 3)
+
+    def test_multiple_areas_use_one_search_and_keep_keyword_and_cmu_requirements(self):
+        client = create_app({'TESTING':True,'PROFILE_PATH':self.profile_path}).test_client()
+        candidate = {'title':'Test Consulting Person','url':'https://www.linkedin.com/in/multiple-area-test','description':'Consultant at Example Capital in Dallas. Education: Carnegie Mellon University.'}
+        employee = dict(candidate,url='https://www.linkedin.com/in/multiple-area-employee',description='Consultant at Example Capital in Dallas. Works at Carnegie Mellon University.')
+        wrong_keyword = dict(candidate,url='https://www.linkedin.com/in/multiple-area-other',description='Finance at Another Capital. Education: Carnegie Mellon University.')
+        filters = {'careers':['consulting','finance','finance'],'location':'dallas','mode':'live','keywords':'Example Capital','cmu_only':True,'use_profile':False}
+        with patch('services.search.search_public_profiles',return_value=search_report([candidate,employee,wrong_keyword])) as provider:
+            for invalid in [[], 'finance', ['unknown'], [{}], ['finance',None], ['finance']*6]:
+                with self.subTest(careers=invalid):
+                    self.assertEqual(client.post('/api/discover',json=dict(filters,careers=invalid)).status_code,400)
+            provider.assert_not_called()
+            response = client.post('/api/discover',json=filters)
+            provider.assert_called_once()
+        self.assertEqual(response.status_code,200)
+        data = response.get_json()
+        self.assertEqual(data['careers'],['finance','consulting'])
+        self.assertEqual([item['url'] for item in data['profiles']],[candidate['url']])
+        query = provider.call_args.args[0]
+        self.assertIn('(finance OR consultant)',query)
+        self.assertIn('"Carnegie Mellon"',query)
+        self.assertIn('"Example Capital"',query)
+        self.assertIn('Finance, Consulting',data['scope'])
+
 
 if __name__ == "__main__":
     unittest.main()

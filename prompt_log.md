@@ -190,3 +190,27 @@ am i still able to have the cmu education add able?
   possible profiles. Their education claims still require source verification.
 - No student implementation authorship is claimed for this increment. The
   request to retain optional CMU education filtering was Takashi's contribution.
+
+## Multiple career areas — December 1, 2026
+
+### User request, verbatim
+
+```text
+okay everything works great. i would want to be able to broaden search by allowing me to select multiple majors at once, but if that would be a lot of work than it is not neccasary. what are next steps
+```
+
+### Implementation and verification (AI-generated factual notes)
+
+- Interpreted multiple majors as selecting several of the app's existing career
+  areas. Replaced the dropdown with labeled checkboxes and any-area matching.
+- Combined the chosen areas with OR in one provider request; retained keyword,
+  location, CMU education, background ranking, and source-link behavior. Added
+  visible matched-area explanations and preserved earlier single-career requests.
+- All twenty local tests and JavaScript syntax checks passed. Sample browser QA
+  verified multiple areas, CMU/keyword combinations, and an empty-selection error.
+- Desktop and phone widths had no horizontal overflow. One live combined
+  Finance + Business analytics / Dallas search displayed five possible profiles.
+- Updated the remaining-work guide to prioritize the student's own substantial
+  code contribution, public deployment, portfolio link, and course deliverables.
+  Takashi's main README sections and reflection remain for him to write.
+- No student code authorship is claimed for this AI-implemented increment.

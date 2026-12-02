@@ -76,7 +76,7 @@ endpoint returns only whether a key is configured, never the key itself.
 python -m unittest discover -s tests -v
 ```
 
-These eighteen tests run on GitHub for every push, without real credentials or API
+These twenty tests run on GitHub for every push, without real credentials or API
 charges. They cover CMU education versus employment, safe unique profile URLs,
 remote-search meaning, invented URLs, API errors and sample/live separation,
 keyword focus, profile persistence, keeping the full background out of API calls,
@@ -85,13 +85,21 @@ practice/live separation, unavailable storage, searches without hidden school
 requirements, and explanations for the different empty-result cases.
 They also cover the explicit CMU education filter, keyword combinations,
 independence from background ranking, and employment/uncertainty exclusions.
+Multiple-area tests cover matching any selected area, duplicate profile removal,
+input validation, and one provider request with keyword and CMU requirements.
 
 ## Try your personalized searches
 
 1. Review the profile at the top of the app. It is editable and saved locally.
-2. Choose a career and location.
+2. Check one or more career areas, then choose a location.
 3. Click a suggested keyword, or enter one company, skill, or shared experience.
 4. Run live discovery and review the keyword and background-overlap explanations.
+
+Several selected career areas broaden the same search: a person may match any
+one of them. Cards show the matching areas. The search still uses one provider
+request, with up to five suggestions overall; it does not run one search per area.
+At least one area must be selected. The earlier single-area API requests remain
+supported, but the new interface sends a `careers` list.
 
 Without a keyword, the app searches the chosen career and city across schools.
 Your background affects ranking only. The search scope appears above the result
@@ -149,9 +157,21 @@ rules you could meaningfully revise yourself and explain during the oral exam.
 ## What is still ahead
 
 Discovery, personalization, and local contact tracking are implemented.
-Personalized outreach drafts, public deployment with appropriate access controls,
-and the portfolio link remain ahead. Your own substantial code contribution,
-student-written README sections, reflection, demo video, and submission also
-remain to be completed.
+Focus the remaining work in this order:
+
+1. Make your own substantial code contribution. Review a matching or next-step
+   rule, choose how you want to change it, implement your change, and be ready
+   to explain it. Record your actual work in the prompt log and Git history.
+2. Deploy a working web demo and test it at its public URL. Protect private
+   profiles/contact records and paid live search before hosting. Confirm saved
+   data survives the hosting setup and that errors are handled clearly.
+3. Add the deployed project to the Projects section of your portfolio.
+4. Write your required main README sections and personal reflection yourself,
+   review the factual prompt log, and record a short demo of the deployed app
+   that explains its architecture and your own code contribution.
+5. Check CI on the final commit and submit the repository and viewable video
+   links through the course form. Prepare to explain the project in person.
+
+Editable outreach drafts remain an optional later feature if time permits.
 
 This guide is AI-generated technical documentation.

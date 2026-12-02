@@ -26,18 +26,34 @@ def clean_text(value):
     return " ".join(html.unescape(re.sub(r"<[^>]*>", " ", value)).split())[:1600]
 
 
+def normalize_careers(value):
+    """Accept one area or a bounded list, in the same order as the form."""
+    selected = [value] if isinstance(value, str) else value
+    if not isinstance(selected, list) or not 1 <= len(selected) <= len(CAREERS):
+        raise ValueError("Choose at least one of the listed career areas.")
+    if any(not isinstance(area, str) or area not in CAREERS for area in selected):
+        raise ValueError("Choose only the listed career areas.")
+    return [area for area in CAREERS if area in selected]
+
+
 def validate_filters(payload):
     if not isinstance(payload, dict):
         raise ValueError("Choose a career area, location, and search mode.")
-    career, location, mode = (payload.get(key) for key in ("career", "location", "mode"))
-    # Check types before dictionary membership: malformed JSON must not cause a 500.
-    if not isinstance(career, str) or career not in CAREERS:
-        raise ValueError("Choose one of the listed career areas.")
+    location, mode = payload.get("location"), payload.get("mode")
+    if "careers" in payload:
+        if not isinstance(payload["careers"], list):
+            raise ValueError("Choose one or more career areas.")
+        careers = normalize_careers(payload["careers"])
+    else:
+        # Preserve requests from the earlier single-choice form.
+        if not isinstance(payload.get("career"), str):
+            raise ValueError("Choose at least one of the listed career areas.")
+        careers = normalize_careers(payload["career"])
     if not isinstance(location, str) or location not in LOCATIONS:
         raise ValueError("Choose one of the listed locations.")
     if mode not in ("live", "demo"):
         raise ValueError("Choose live search or the sample demonstration.")
-    return career, location, mode
+    return careers, location, mode
 
 
 def normalize_keyword(value):
@@ -69,13 +85,15 @@ def mentions_keyword(text, keyword):
 def build_query(career, location, keywords="", cmu_only=False):
     """School limits are explicit; background influences local ranking only."""
     focus = normalize_keyword(keywords)
+    careers = normalize_careers(career)
     query = "site:linkedin.com/in/"
     if focus:
         aliases = keyword_aliases(focus)
         query += " (" + " OR ".join(f'"{alias}"' for alias in aliases) + ")" if len(aliases) > 1 else f' "{aliases[0]}"'
     if cmu_only:
         query += ' "Carnegie Mellon" (education OR alumni OR graduate)'
-    query += f' {CAREERS[career]["search"]}'
+    alternatives = [CAREERS[area]["search"] for area in careers]
+    query += " " + (alternatives[0] if len(alternatives) == 1 else "(" + " OR ".join(alternatives) + ")")
     # A professional's location does not tell us whether internships are remote.
     # For remote exploration, search broadly and make no remote-job claim.
     if location != "remote":
@@ -122,6 +140,7 @@ def mentions_education(text, school):
 def rank_profiles(results, career, location, demo=False, keywords="", background_keywords=(), school="Carnegie Mellon", cmu_only=False):
     """Order candidates with a small, visible set of evidence-based rules."""
     candidates, seen = [], set()
+    careers = normalize_careers(career)
     name_pattern = school_pattern(school)
     school_label = "CMU" if "carnegie mellon" in school.casefold() else school
     for result in results:
@@ -133,7 +152,9 @@ def rank_profiles(results, career, location, demo=False, keywords="", background
         title = clean_text(result.get("title"))
         snippet = clean_text(result.get("description"))
         text = f"{title} {snippet}".lower()
-        terms = [term for term in CAREERS[career]["terms"] if re.search(rf"\b{re.escape(term)}\b", text)]
+        matches = {area: [term for term in CAREERS[area]["terms"] if re.search(rf"\b{re.escape(term)}\b", text)] for area in careers}
+        matched_careers = [CAREERS[area]["label"] for area, evidence in matches.items() if evidence]
+        terms = list(dict.fromkeys(term for evidence in matches.values() for term in evidence))
         focus_match = mentions_keyword(text, keywords)
         # Explicit keywords broaden discovery beyond the school and career labels.
         # However, we never claim a keyword match when only the query mentions it.
@@ -144,6 +165,8 @@ def rank_profiles(results, career, location, demo=False, keywords="", background
             continue
         seen.add(url)
         reasons = [f"Career evidence: {', '.join(terms)}."] if terms else ["The selected career area is not established by this summary."]
+        if len(careers) > 1 and matched_careers:
+            reasons.insert(0, f"Matches selected career areas: {', '.join(matched_careers)}.")
         score = 3 if terms else 0
         if focus_match:
             score += 4
@@ -176,6 +199,7 @@ def rank_profiles(results, career, location, demo=False, keywords="", background
             "url": url,
             "summary": snippet or "No summary was provided. Open the profile to review it.",
             "reasons": reasons,
+            "matched_careers": matched_careers,
             "education_mentioned": education,
             "cmu_education_mentioned": cmu_education,
             "location_mentioned": location_mentioned,

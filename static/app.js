@@ -127,11 +127,20 @@ async function initialize() {
     const config = await configResponse.json();
     renderProfile(profileData);
     configured = config.live_ready;
-    for (const [id, choices] of [['career', config.careers], ['location', config.locations]]) {
-      const select = document.getElementById(id);
-      select.replaceChildren(...choices.map(choice => new Option(choice.label, choice.value)));
-      select.disabled = false;
+    const careerChoices = document.querySelector('#career-choices');
+    careerChoices.replaceChildren();
+    for (const choice of config.careers) {
+      const label = element('label', 'career-choice');
+      const input = element('input');
+      input.type = 'checkbox'; input.name = 'careers'; input.value = choice.value;
+      input.checked = choice.value === 'finance';
+      label.append(input, element('span', '', choice.label));
+      careerChoices.append(label);
     }
+    document.querySelector('#career-options').disabled = false;
+    const location = document.querySelector('#location');
+    location.replaceChildren(...config.locations.map(choice => new Option(choice.label, choice.value)));
+    location.disabled = false;
     if (!configured) form.querySelector('[value="demo"]').checked = true;
     button.disabled = false;
     updateMode();
@@ -145,7 +154,15 @@ async function initialize() {
 form.addEventListener('change', updateMode);
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  const payload = Object.fromEntries(new FormData(form));
+  const formData = new FormData(form);
+  const payload = Object.fromEntries(formData);
+  payload.careers = formData.getAll('careers');
+  if (!payload.careers.length) {
+    error.textContent = 'Choose at least one career area.';
+    error.hidden = false;
+    form.querySelector('[name="careers"]').focus();
+    return;
+  }
   payload.use_profile = form.elements.use_profile.checked;
   payload.cmu_only = form.elements.cmu_only.checked;
   error.hidden = true;

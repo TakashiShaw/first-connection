@@ -14,7 +14,7 @@ remain to be written. These placeholders do not satisfy the final README require
 ### Current behavior
 
 - A Flask web interface with separate HTML, CSS, JavaScript, search, and matching layers.
-- Career filters for finance, consulting, analytics, sales, and startups.
+- One or more career filters for finance, consulting, analytics, sales, and startups.
 - Pittsburgh, Dallas, or location-independent exploration for remote interests.
 - OpenAI Responses API web search of public professional profile results.
 - Returned profile URLs checked against the search tool's source URLs.
@@ -25,7 +25,7 @@ remain to be written. These placeholders do not satisfy the final README require
 - Local explanations of keyword overlap with your background.
 - A local SQLite contact book with notes, outreach status, and editable dates.
 - Suggested next actions, a due list, and separate fictional practice contacts.
-- Eighteen meaningful automated tests and a GitHub Actions workflow.
+- Twenty meaningful automated tests and a GitHub Actions workflow.
 
 ### Run locally
 
@@ -47,6 +47,12 @@ Secrets remain server-side and `.env` is ignored. No keys are needed for tests
 or fictional demonstrations. Actual API access and billing must be available.
 
 ### Personalization
+
+Check one or more **Career areas**. The search looks for people matching any
+selected area, and cards explain which areas appear in their summaries. Selecting
+several areas combines them into one live request, with up to five profile
+suggestions overall. It does not launch a separate paid request for each area.
+These are career interests, not verified academic majors.
 
 Open **Review or edit your background** to save education, experience, incoming
 roles, activities, projects, skills, and up to 16 suggested keyword phrases.

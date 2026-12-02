@@ -76,6 +76,8 @@ def search_public_profiles(query, api_key, model="gpt-5-mini"):
                     "Use one web search to find up to five individual professional profiles "
                     "matching the supplied query. Use public search results only; do not open "
                     "or crawl profile pages. Return only profile URLs present in search results. "
+                    "When the query lists career alternatives with OR, matching any one area "
+                    "is enough; include a variety of selected areas when sources support it. "
                     "Write short factual search summaries, not verbatim quotations. Distinguish "
                     "education from employment and past locations from current locations. "
                     "Describe education only when explicit; do not add a school requirement "

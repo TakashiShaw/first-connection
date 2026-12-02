@@ -1,7 +1,7 @@
 # First Connection
 
-Status: third increment — discovery, personalization, and local contact tracking;
-not the finished submission.
+Status: discovery with multiple career areas, personalization, optional CMU
+education filtering, and local contact tracking; not the finished submission.
 
 ## The problem
 
@@ -148,3 +148,22 @@ Education filtering uses conservative text evidence from search summaries. It
 does not independently verify a degree or distinguish alumni from current
 students in every case. Missing public education evidence can exclude valid
 connections; the broader option remains available.
+
+## Multiple career areas — December 1, 2026
+
+Takashi confirmed the previous version worked and requested broader searching
+through selecting several areas at once, if manageable. The current categories
+are career interests rather than verified academic majors.
+
+- Replace the single career dropdown with accessible checkboxes. Require at
+  least one selection and preserve the familiar initial Finance selection.
+- Combine selected career alternatives with OR in one live provider request.
+- Accept a profile matching any selected area. Explain those matches and display
+  a profile only once. Do not increase its score simply for covering more areas.
+- Keep keyword, city, optional CMU education, background ranking, sample/live
+  separation, and source provenance behavior intact.
+- Validate the new careers list while retaining earlier single-career requests.
+- Verify combinations, empty selection, responsive controls, and a live query.
+
+The next priorities are student code ownership, public deployment with appropriate
+access controls, a portfolio link, and the remaining submission materials.

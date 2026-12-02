@@ -135,3 +135,27 @@ conservative phrase rules may miss valid education descriptions; claims in AI
 summaries still need checking in the source. No full resume or contact notes
 were transmitted. The public source excludes all local private storage. GitHub
 CI is verified after committing and reported in chat.
+
+## Multiple career areas review — December 1, 2026
+
+Reviewer: the implementing Codex assistant; this remains a self-review.
+
+- All twenty local tests passed. Added coverage for any-area matching, visible
+  area labels, unique profiles, invalid/empty selections, one combined provider
+  call, and keyword/CMU requirements. Earlier single-career requests still pass.
+  JavaScript syntax and whitespace checks passed.
+- Browser sample QA selected Finance and Sales and displayed four examples.
+  Requiring CMU education reduced this to three; adding student athlete reduced
+  it to one. Removing every career selection showed an inline error and retained
+  the existing results rather than starting a search.
+- Inspected the new checkbox controls at 1280 × 900 and 390 × 844. Both layouts
+  fit without horizontal overflow. The viewport override was reset afterward.
+- One live Finance + Business analytics / Dallas search returned five possible
+  profiles in a single request. Cards identified evidence for either or both
+  selected areas. No console errors were observed. The isolated QA server was
+  stopped, leaving the user's original local server unchanged.
+
+A combined search still asks for up to five suggestions overall and may favor
+one area. It does not guarantee equal representation of each interest, verified
+academic majors, current locations, or willingness to help. Local private data
+remains excluded from Git. CI for this increment is checked after committing.

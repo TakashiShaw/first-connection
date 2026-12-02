@@ -64,8 +64,11 @@
         <div class="panel-heading"><span class="small-icon" aria-hidden="true">⌕</span><h2 id="search-title">Find your starting point</h2></div>
         <p class="muted">Explore one direction at a time.</p>
         <form id="search-form">
-          <label for="career">Career area</label>
-          <select id="career" name="career" required disabled><option>Loading options…</option></select>
+          <fieldset id="career-options" class="career-options" aria-describedby="career-help" disabled>
+            <legend>Career areas</legend>
+            <div id="career-choices" class="career-choices">Loading options…</div>
+            <p id="career-help" class="career-help">Choose one or more. People can match any selected area.</p>
+          </fieldset>
           <label for="location">Location</label>
           <select id="location" name="location" required disabled><option>Loading options…</option></select>
           <label for="keywords">Keyword or company <span class="optional-label">optional</span></label>
@@ -89,6 +92,7 @@
         </form>
         <details class="matching-details">
           <summary>How are matches chosen?</summary>
+          <p>Selecting several career areas broadens one search. People can match any selected area; their card shows which areas appear in the summary.</p>
           <p>A keyword focuses the search on a company, shared experience, or skill. Without a keyword, we search your selected career and location across schools.</p>
           <p>With your background enabled, terms from your profile and school mentions help explain relevance. All overlaps need checking in the source profile.</p>
           <p>CMU education only adds a school requirement independently of background ranking. It also works alongside a keyword. It can return fewer results when education is missing from public search summaries.</p>
@@ -98,7 +102,7 @@
 
       <section class="results-panel" aria-labelledby="results-title" aria-busy="false">
         <div class="results-heading"><div><p class="eyebrow">People worth exploring</p><h2 id="results-title">Your next connection</h2></div><span id="result-count" class="count-label">Ready when you are</span></div>
-        <p id="results-notice" class="results-notice" aria-live="polite">Choose a career area and location to begin.</p>
+        <p id="results-notice" class="results-notice" aria-live="polite">Choose one or more career areas and a location to begin.</p>
         <p id="search-scope" class="keyword-help" hidden></p>
         <div id="results"></div>
         <div id="empty-state" class="empty-state">
