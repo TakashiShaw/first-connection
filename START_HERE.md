@@ -76,7 +76,7 @@ endpoint returns only whether a key is configured, never the key itself.
 python -m unittest discover -s tests -v
 ```
 
-These twenty-six tests run on GitHub for every push, without real credentials or API
+These twenty-seven tests run on GitHub for every push, without real credentials or API
 charges. They cover CMU education versus employment, safe unique profile URLs,
 remote-search meaning, invented URLs, API errors and sample/live separation,
 keyword focus, profile persistence, keeping the full background out of API calls,
@@ -95,8 +95,9 @@ cookies, CSRF checks, cross-worker usage caps, and startup without a session sec
 The app still runs locally as before. `render.yaml` prepares the hosted service,
 and `gunicorn.conf.py` is its production startup configuration. `services/hosting.py`
 separates public practice sessions from the private owner workspace. The hosted
-server needs a persistent disk, a session secret, the owner password hash, and
-the existing OpenAI key in Render's private environment settings.
+server needs a session secret, the owner password hash, and the existing OpenAI
+key in Render's private environment settings. The chosen free service has no
+persistent disk; saved server changes can reset when it restarts.
 
 Opening the hosted URL without signing in shows a fictional practice profile.
 The **Open my workspace** link opens password sign-in for private data and live

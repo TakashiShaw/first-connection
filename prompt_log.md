@@ -238,3 +238,15 @@ deploy it now
 - No private profile, contact records, credentials, or resume files were included
   in source. Paid infrastructure approval and actual publication are recorded
   separately from preparation. No student code authorship is claimed here.
+
+### Hosting choice, verbatim
+
+```text
+Free hosting — accept saved-data resets
+```
+
+Render's paid persistence plan stopped with `need_payment_info` before any
+resources were applied. Takashi chose free hosting after its reset limitation
+was explained. Removed the disk and paid plan from the hosting configuration.
+Added an optional private initial-profile seed and a regression test proving it
+is not served to public practice sessions. All twenty-seven tests passed.

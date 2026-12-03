@@ -1,4 +1,6 @@
 from pathlib import Path
+import json
+import os
 import re
 import tempfile
 import unittest
@@ -111,6 +113,20 @@ class HostingTests(unittest.TestCase):
     def test_hosted_mode_fails_closed_without_a_session_secret(self):
         with self.assertRaises(RuntimeError):
             create_app(dict(self.config,SECRET_KEY=None))
+
+    def test_private_environment_seed_never_appears_in_public_practice(self):
+        initial, _ = load_profile(self.config['PROFILE_PATH'])
+        initial['display_name'] = 'Environment-seeded owner'
+        settings = dict(self.config,PROFILE_PATH=self.root/'seeded-profile.json')
+        with patch.dict(os.environ,{'BOOTSTRAP_PROFILE_JSON':json.dumps(initial)}):
+            app = create_app(settings)
+            visitor = app.test_client()
+            self.assertNotEqual(self.get(visitor,'/api/profile').get_json()['profile']['display_name'],initial['display_name'])
+            self.sign_in(visitor)
+            self.assertEqual(self.get(visitor,'/api/profile').get_json()['profile']['display_name'],initial['display_name'])
+            visitor.put('/api/profile',base_url='https://localhost',json=dict(initial,display_name='Newer saved profile'))
+            create_app(settings)
+            self.assertEqual(load_profile(settings['PROFILE_PATH'])[0]['display_name'],'Newer saved profile')
 
 
 if __name__ == '__main__':

@@ -67,7 +67,7 @@ def configure_hosting(app):
 
     @app.context_processor
     def hosting_context():
-        return {"hosted": app.config["HOSTED"], "workspace_owner": is_owner()}
+        return {"hosted": app.config["HOSTED"], "workspace_owner": is_owner(), "storage_persistent": app.config["STORAGE_PERSISTENT"]}
 
     @app.before_request
     def protect_hosted_requests():

@@ -30,6 +30,7 @@ def create_app(test_config=None):
         CONTACTS_PATH=directory / "contacts.sqlite3",
         DATA_DIR=directory,
         HOSTED=hosted,
+        STORAGE_PERSISTENT=os.environ.get("STORAGE_PERSISTENT", "true").lower() == "true",
         SECRET_KEY=os.environ.get("APP_SECRET_KEY"),
         WORKSPACE_PASSWORD_HASH=os.environ.get("WORKSPACE_PASSWORD_HASH", ""),
         SESSION_COOKIE_SECURE=hosted,
@@ -42,6 +43,10 @@ def create_app(test_config=None):
     if not test_config or "SESSION_COOKIE_SECURE" not in test_config:
         app.config["SESSION_COOKIE_SECURE"] = app.config["HOSTED"]
     configure_hosting(app)
+    initial_profile = os.environ.get("BOOTSTRAP_PROFILE_JSON") if app.config["HOSTED"] else None
+    if initial_profile and not Path(app.config["PROFILE_PATH"]).exists():
+        # The private environment seed is never included in public source or API calls.
+        save_profile(app.config["PROFILE_PATH"], json.loads(initial_profile))
 
     @app.get("/")
     def index():

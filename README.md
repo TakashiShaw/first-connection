@@ -26,7 +26,7 @@ remain to be written. These placeholders do not satisfy the final README require
 - A local SQLite contact book with notes, outreach status, and editable dates.
 - Suggested next actions, a due list, and separate fictional practice contacts.
 - Hosted mode with a protected owner workspace and isolated public practice sessions.
-- Twenty-six meaningful automated tests and a GitHub Actions workflow.
+- Twenty-seven meaningful automated tests and a GitHub Actions workflow.
 
 ### Run locally
 
@@ -124,10 +124,10 @@ python -m unittest discover -s tests -v
 
 ### Hosted deployment
 
-`render.yaml` prepares a Python web service with Gunicorn, a `/healthz` endpoint,
-and a 1 GB persistent disk mounted at `/var/data`. The production server uses
+`render.yaml` prepares a free Python web service with Gunicorn and a `/healthz`
+endpoint. The production server uses
 one process and four threads, with a timeout longer than the search API timeout.
-The hosted plan must be reviewed and approved before paid resources are applied.
+The user chose free hosting and accepted that saved server data resets on restart.
 A local build or planned Blueprint is not proof that the app is publicly live.
 
 Set `DEPLOYMENT_MODE=hosted`, `APP_DATA_DIR`, `APP_SECRET_KEY`,
@@ -145,10 +145,12 @@ visitors cannot use live discovery or save real contacts. Hosted live search is
 capped at three attempts per minute and twenty per UTC day across workers.
 The owner password is shared-workspace access, not a multi-user account system.
 
-Persistent storage is required to retain server-side records across restarts.
+Persistent storage would be required to retain server-side records across restarts.
 Render's free filesystem does not provide this persistence. The local resume
 profile and database are excluded from Git and are not automatically included
-in a deployment; any private import must happen through the protected workspace.
+in source. The owner's initial professional profile can be supplied separately
+through the private `BOOTSTRAP_PROFILE_JSON` environment entry; edits still reset
+on a free-server restart. Contact imports use the protected workspace API.
 
 ### Limits of this version
 

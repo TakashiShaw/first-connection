@@ -181,3 +181,15 @@ Reviewer: the implementing Codex assistant; this remains a self-review.
 - The hosting proposal uses paid persistent storage because free local files
   are erased on service restarts. Infrastructure approval and production
   verification remain outstanding until recorded below.
+
+### Free hosting selection
+
+Render created an unapplied Blueprint (`exs-dc8esrnf3r2c73emva3g`) but refused
+the paid plan with `need_payment_info`. No paid resources were approved. Takashi
+then explicitly selected free hosting and accepted saved-data resets. The source
+configuration was changed to free compute without a disk. An optional private
+environment seed restores the owner's initial profile when storage is empty;
+practice sessions never receive it. All twenty-seven tests passed, including
+this seed isolation and preservation of newer saved edits while files exist.
+The local workspace remains unchanged. Actual free-service creation and
+production checks are recorded after they succeed.

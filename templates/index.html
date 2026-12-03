@@ -21,6 +21,7 @@
   </header>
   <main id="discover">
     {% if hosted and not workspace_owner %}<p class="deployment-notice">Public practice demo · Start with a fictional profile and sample people. Your practice edits are separate from other visitors. <a href="/login">Open your private workspace</a> for live discovery and your real contacts.</p>{% endif %}
+    {% if hosted and not storage_persistent %}<p class="deployment-notice">Free hosting · Saved changes and contacts can reset when this server restarts. Keep important notes in your own records.</p>{% endif %}
     <section class="intro" aria-labelledby="page-title">
       <div>
         <p class="eyebrow">A little direction. A real first step.</p>
