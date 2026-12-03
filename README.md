@@ -1,13 +1,38 @@
 # First Connection
 
-Personalized networking workspace for the CMU final project. This is a development
-milestone, not the completed course submission.
+Personalized networking workspace for the CMU final project.
+
+[Open First Connection](https://first-connection-takashi.onrender.com)
 
 ## Student-written project description
 
-To be written by Takashi: describe the problem, how to use the project, and the
-features you are most proud of. The personal AI-use summary and citations also
-remain to be written. These placeholders do not satisfy the final README requirement.
+This project is one I expect to use personally in the future, along with the
+interactive portfolio I made. For context, I am a business major. This website
+helps me research LinkedIn profiles that match the criteria I select. I am
+especially excited that I can search for CMU alumni who live in Dallas, Texas,
+where I am from. I focused mainly on the website's features rather than the UI
+and visuals, so at the moment of submission it still has an AI-generated look.
+
+I have been struggling to find meaningful connections through LinkedIn and feel
+behind my peers. To use this website, select your search criteria and run a
+search. You can then save the contacts you find in a list. The website does not
+connect to your actual LinkedIn account; it searches for public profiles. It is
+tailored specifically to me, with the filters and criteria I wanted.
+
+### AI tools I used
+
+I used ChatGPT in the desktop app and Codex in VS Code. The
+[prompt log](prompt_log.md) records the prompts, tools, and development process.
+
+### Secret setup
+
+I stored the API key that connects to my OpenAI account in my local `.env` file
+and in Render's environment settings for the deployed app. Render receives the
+key so the server can make OpenAI requests, but the key is not included in the
+public GitHub code or sent to visitors' browsers. Render stores a
+`WORKSPACE_PASSWORD_HASH` to check the password I enter when signing in, rather
+than storing the actual workspace password. I sign in with my password, not
+with the hash.
 
 ## AI-generated technical documentation
 
@@ -25,8 +50,8 @@ remain to be written. These placeholders do not satisfy the final README require
 - Local explanations of keyword overlap with your background.
 - A local SQLite contact book with notes, outreach status, and editable dates.
 - Suggested next actions, a due list, and separate fictional practice contacts.
-- Hosted mode with a protected owner workspace and isolated public practice sessions.
-- Twenty-seven meaningful automated tests and a GitHub Actions workflow.
+- Hosted mode with a password-protected owner workspace and public practice sessions.
+- 27 meaningful automated tests and a GitHub Actions workflow.
 
 ### Run locally
 
@@ -81,9 +106,9 @@ If no profiles display, the app distinguishes no suggestions from unconfirmed
 source links and summaries that do not establish the requested career or keyword.
 No automatic extra paid search is triggered by an empty result.
 
-Only the search query goes to OpenAI. The full professional profile stays in the app's storage
-and is used to rank results and explain term overlap. Student-athlete searches
-include related phrases and football. `FAST` expands to Financial Analyst
+Only the search query goes to OpenAI. The full professional profile stays in
+the app's storage and is used to rank results and explain term overlap.
+Student-athlete searches include related phrases and football. `FAST` expands to Financial Analyst
 Student Training, avoiding matches on the ordinary word “fast.” All result
 claims and apparent shared experiences still need source verification.
 
@@ -107,8 +132,8 @@ follow-up date. Guidance is a starting point, and every date remains editable.
 
 Records are stored in `instance/contacts.sqlite3`, excluded from Git. Saving the
 same profile again preserves its original search snapshot, notes, dates, and
-progress. Notes and contact records are not sent to OpenAI. Local runs use this
-computer's files; hosted runs use the configured private server storage.
+progress. Notes and contact records are not sent to OpenAI. Local runs store
+records on this computer; hosted runs store them on the Render server.
 Reminders appear inside the app; no messages or calendar notifications are sent.
 The due-date calculation uses America/New_York calendar dates.
 
@@ -122,35 +147,14 @@ block list refreshes and filter changes so those actions do not discard a draft.
 python -m unittest discover -s tests -v
 ```
 
-### Hosted deployment
+### Public deployment
 
-`render.yaml` prepares a free Python web service with Gunicorn and a `/healthz`
-endpoint. The production server uses
-one process and four threads, with a timeout longer than the search API timeout.
-The user chose free hosting and accepted that saved server data resets on restart.
-A local build or planned Blueprint is not proof that the app is publicly live.
-
-Set `DEPLOYMENT_MODE=hosted`, `APP_DATA_DIR`, `APP_SECRET_KEY`,
-`WORKSPACE_PASSWORD_HASH`, and `OPENAI_API_KEY` in Render's environment settings.
-The session secret must be strongly random; the password hash is generated with
-Werkzeug. Secret values belong in hosting configuration, never source or this file.
-The `.python-version` file selects Python 3.14; Gunicorn's configuration reads
-the host's `PORT`. Start with `gunicorn --config gunicorn.conf.py app:app`.
-
-The public URL starts with a fictional profile and sample discovery. Each
-browser's signed session has separate practice files; clearing its cookie loses
-access to that practice session. Opening the private workspace requires the
-owner password and reveals only the owner's profile and contacts. Anonymous
-visitors cannot use live discovery or save real contacts. Hosted live search is
-capped at three attempts per minute and twenty per UTC day across workers.
-The owner password is shared-workspace access, not a multi-user account system.
-
-Persistent storage would be required to retain server-side records across restarts.
-Render's free filesystem does not provide this persistence. The local resume
-profile and database are excluded from Git and are not automatically included
-in source. The owner's initial professional profile can be supplied separately
-through the private `BOOTSTRAP_PROFILE_JSON` environment entry; edits still reset
-on a free-server restart. Contact imports use the protected workspace API.
+The app is deployed at https://first-connection-takashi.onrender.com. Public
+visitors can use fictional practice searches. The private workspace requires
+the owner password and provides live discovery and the owner's saved contacts.
+The free Render service uses temporary storage, so saved contacts and profile
+edits can reset when the service restarts. The original local profile and
+contact database were not automatically uploaded to Render.
 
 ### Limits of this version
 
@@ -160,16 +164,19 @@ A CMU mention may mean employment rather than education, and a city mention may
 refer to a past role. A professional's location does not establish remote
 internship availability. Relevance is not a prediction that someone will reply.
 
-The app includes hosted access and usage controls; its actual deployment state
-is recorded in the deployment review. It does not send outreach or implement
-LinkedIn login or automated profile fetching. Search accuracy and source review
-remain the user's responsibility.
+The hosted app includes password-protected owner access and live-search usage
+limits. It does not send outreach or implement LinkedIn login or automated
+profile fetching. Search accuracy and source review remain the user's
+responsibility.
 
 ### AI contribution and sources
 
 The initial implementation, specification organization, technical documentation,
 and tests were generated with Codex assistance. Takashi selected the problem,
 automatic-discovery requirement, locations, target timing, and API account.
+Takashi reports using ChatGPT in the desktop app and Codex in VS Code. AI also
+proofread his supplied introduction and reflection text and corrected the
+secret-setup explanation. These edits are recorded in [prompt_log.md](prompt_log.md).
 No code is currently claimed as independently written by Takashi. The prompt log
 records actual user prompts; his own substantial code contribution remains ahead.
 
@@ -177,7 +184,6 @@ records actual user prompts; his own substantial code contribution remains ahead
 - [OpenAI structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
 - [Flask documentation](https://flask.palletsprojects.com/en/stable/)
 - [CMU informational interview guide](https://www.cmu.edu/career/documents/quick-tips/informational_interview_guide_24.pdf)
-- [Render Flask deployment](https://render.com/docs/deploy-flask)
-- [Render persistent disks](https://render.com/docs/disks)
 
-The personal reflection has not been generated or drafted.
+The separate [REFLECTION.md](REFLECTION.md) contains a short draft based on
+Takashi's supplied text, with AI-assisted proofreading and technical corrections.

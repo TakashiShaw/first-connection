@@ -278,3 +278,26 @@ please finish the tasks in render, for now ignore the part i have to edit code m
 - Recorded the actual service URL and deployment identifiers in technical notes.
   Did not save or edit the user's unsaved README introduction. Set aside the
   student code-contribution work as requested, without changing authorship claims.
+
+## README and supplied reflection edits — December 3, 2026
+
+### User request, verbatim
+
+```text
+remove the claim that there is no public deployment, change the tests to 27. i used chatgpt in desktop and codex in CS code. proofreed the itroduction i wrote. make a reflections file. in it put, i often underestimete the amount of work ill personally have to do for these projects because my image of AI being magic and super fast is in my head. this class has tuaght me that that is simpitly not the case. this project combined back end and front end; the use of a database; th4e use of render for the public weblink; and the use of third party API use that is secured.edit that last part slightly to be good grammer and no typos. also add this part in the specific part  i stored the secret key that connects to my Open AI accound in my env file in render,  i use the workspace password hash as the password  wihtout storing the actual pasword on r4dner. render does not actually recieve my open ai api key
+```
+
+### Changes (AI-generated factual notes)
+
+- Proofread Takashi's supplied README introduction, preserving its meaning.
+- Recorded his reported use of ChatGPT desktop and Codex in VS Code.
+- Updated the test count to 27, added the live URL, removed the outdated claim
+  that authentication and public deployment were absent, and clarified hosted
+  storage and free-service reset behavior.
+- Corrected the supplied secret explanation: Render receives the API key through
+  environment settings; the browser does not receive it. The password hash
+  verifies the entered password and is not itself the login password.
+- Created `REFLECTION.md` using only the supplied reflection ideas, with spelling,
+  grammar, and technical wording edits. Labeled it as an AI-proofread draft;
+  did not invent additional personal experiences or answers to missing questions.
+- Left the user's existing edits to `templates/index.html` untouched.
