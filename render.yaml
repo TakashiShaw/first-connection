@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: first-connection
+    runtime: python
+    region: virginia
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --config gunicorn.conf.py app:app
+    healthCheckPath: /healthz
+    autoDeployTrigger: checksPass
+    disk:
+      name: first-connection-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: DEPLOYMENT_MODE
+        value: hosted
+      - key: APP_DATA_DIR
+        value: /var/data
+      - key: APP_SECRET_KEY
+        generateValue: true
+      - key: WORKSPACE_PASSWORD_HASH
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-5-mini

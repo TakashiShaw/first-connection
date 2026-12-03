@@ -214,3 +214,27 @@ okay everything works great. i would want to be able to broaden search by allowi
   code contribution, public deployment, portfolio link, and course deliverables.
   Takashi's main README sections and reflection remain for him to write.
 - No student code authorship is claimed for this AI-implemented increment.
+
+## Deployment preparation — December 2, 2026
+
+### User request, verbatim
+
+```text
+deploy it now
+```
+
+### Preparation and observed checks (AI-generated factual notes)
+
+- Read Sites hosting guidance and found its Worker runtime differs from the
+  existing Python app. Selected Render to retain the existing stack. Discovered
+  and requested its connection, then verified access to the existing workspace.
+- Prepared a Render service and persistent disk configuration, Gunicorn startup,
+  public fictional practice sessions, and a password-protected owner workspace.
+- Restricted live paid search and real contacts to the owner, added durable
+  usage caps and password-attempt throttling, and configured hosted cookie,
+  CSRF/origin, cache, and content-security protections.
+- All twenty-six tests passed. The production startup check and browser public
+  practice/save workflow passed; the sign-in error was handled clearly.
+- No private profile, contact records, credentials, or resume files were included
+  in source. Paid infrastructure approval and actual publication are recorded
+  separately from preparation. No student code authorship is claimed here.

@@ -12,6 +12,7 @@ from services.matching import CAREERS, LOCATIONS, build_query, normalize_keyword
 from services import search
 from services.profile import load_profile, save_profile
 from services import contacts
+from services.hosting import configure_hosting, data_paths, is_owner, reserve_live_search, storage_label
 
 ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
@@ -19,15 +20,28 @@ load_dotenv(ROOT / ".env")
 
 def create_app(test_config=None):
     app = Flask(__name__)
+    hosted = os.environ.get("DEPLOYMENT_MODE") == "hosted"
+    directory = Path(os.environ.get("APP_DATA_DIR", ROOT / "instance"))
     app.config.update(
         OPENAI_API_KEY=os.environ.get("OPENAI_API_KEY", "").strip(),
         OPENAI_MODEL=os.environ.get("OPENAI_MODEL", "gpt-5-mini"),
         MAX_CONTENT_LENGTH=24576,
-        PROFILE_PATH=ROOT / "instance" / "profile.json",
-        CONTACTS_PATH=ROOT / "instance" / "contacts.sqlite3",
+        PROFILE_PATH=directory / "profile.json",
+        CONTACTS_PATH=directory / "contacts.sqlite3",
+        DATA_DIR=directory,
+        HOSTED=hosted,
+        SECRET_KEY=os.environ.get("APP_SECRET_KEY"),
+        WORKSPACE_PASSWORD_HASH=os.environ.get("WORKSPACE_PASSWORD_HASH", ""),
+        SESSION_COOKIE_SECURE=hosted,
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        LIVE_SEARCH_DAILY_LIMIT=20,
     )
     if test_config:
         app.config.update(test_config)
+    if not test_config or "SESSION_COOKIE_SECURE" not in test_config:
+        app.config["SESSION_COOKIE_SECURE"] = app.config["HOSTED"]
+    configure_hosting(app)
 
     @app.get("/")
     def index():
@@ -36,7 +50,9 @@ def create_app(test_config=None):
     @app.get("/api/config")
     def configuration():
         return jsonify({
-            "live_ready": bool(app.config["OPENAI_API_KEY"]),
+            "live_ready": bool(app.config["OPENAI_API_KEY"]) and is_owner(),
+            "hosted": app.config["HOSTED"],
+            "workspace_owner": is_owner(),
             "careers": [{"value": key, "label": value["label"]} for key, value in CAREERS.items()],
             "locations": [{"value": key, "label": value} for key, value in LOCATIONS.items()],
         })
@@ -53,7 +69,7 @@ def create_app(test_config=None):
             cmu_only = payload.get("cmu_only", False)
             if not isinstance(cmu_only, bool):
                 raise ValueError("Choose whether to require CMU education.")
-            profile, _configured = load_profile(app.config["PROFILE_PATH"])
+            profile, _configured = load_profile(data_paths()[0])
         except (ValueError, BadRequest, UnsupportedMediaType) as error:
             message = str(error) if isinstance(error, ValueError) else "Send a valid JSON search request."
             return jsonify({"error": message}), 400
@@ -64,6 +80,7 @@ def create_app(test_config=None):
                 results = json.loads((ROOT / "data" / "demo_profiles.json").read_text())
                 generated_count = len(results)
             else:
+                reserve_live_search()
                 report = search.search_public_profiles(query, app.config["OPENAI_API_KEY"], app.config["OPENAI_MODEL"])
                 results, generated_count = report["profiles"], report["generated_count"]
         except search.SearchError as error:
@@ -104,8 +121,8 @@ def create_app(test_config=None):
     @app.get("/api/profile")
     def get_profile():
         try:
-            profile, configured = load_profile(app.config["PROFILE_PATH"])
-            return jsonify({"profile": profile, "configured": configured})
+            profile, configured = load_profile(data_paths()[0])
+            return jsonify({"profile": profile, "configured": configured, "storage_label": storage_label()})
         except ValueError as error:
             return jsonify({"error": str(error)}), 503
 
@@ -113,9 +130,10 @@ def create_app(test_config=None):
     def update_profile():
         try:
             # Reject edits if the existing file is unreadable, preserving recovery.
-            load_profile(app.config["PROFILE_PATH"])
-            profile = save_profile(app.config["PROFILE_PATH"], request.get_json())
-            return jsonify({"profile": profile, "configured": True})
+            path = data_paths()[0]
+            load_profile(path)
+            profile = save_profile(path, request.get_json())
+            return jsonify({"profile": profile, "configured": True, "storage_label": storage_label()})
         except (ValueError, BadRequest, UnsupportedMediaType) as error:
             message = str(error) if isinstance(error, ValueError) else "Send valid JSON profile fields."
             return jsonify({"error": message}), 400
@@ -128,13 +146,14 @@ def create_app(test_config=None):
 
     @app.get("/api/contacts")
     def saved_contacts():
-        return jsonify({"contacts": [contacts.present(contact) for contact in contacts.list_contacts(app.config["CONTACTS_PATH"])],
+        return jsonify({"contacts": [contacts.present(contact) for contact in contacts.list_contacts(data_paths()[1])],
+                        "storage_label": storage_label(),
                         "statuses": [{"value": value, "label": label} for value, label in contacts.STATUSES.items()]})
 
     @app.post("/api/contacts")
     def add_contact():
         try:
-            contact, created = contacts.save_contact(app.config["CONTACTS_PATH"], request.get_json())
+            contact, created = contacts.save_contact(data_paths()[1], request.get_json())
             return jsonify({"contact": contacts.present(contact), "created": created}), 201 if created else 200
         except (ValueError, BadRequest, UnsupportedMediaType) as error:
             message = str(error) if isinstance(error, ValueError) else "Send a valid contact record."
@@ -143,7 +162,7 @@ def create_app(test_config=None):
     @app.patch("/api/contacts/<int:contact_id>")
     def edit_contact(contact_id):
         try:
-            contact = contacts.update_contact(app.config["CONTACTS_PATH"], contact_id, request.get_json())
+            contact = contacts.update_contact(data_paths()[1], contact_id, request.get_json())
             if contact is None:
                 return jsonify({"error": "That saved contact could not be found. Refresh your list."}), 404
             return jsonify({"contact": contacts.present(contact)})

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open your workspace · First Connection</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <header class="site-header"><a class="brand" href="/">First Connection</a></header>
+  <main class="login-page">
+    <section class="search-panel">
+      <p class="eyebrow">Your private workspace</p>
+      <h1>Pick up where you left off.</h1>
+      <p>Open your saved background, real contacts, and live discovery.</p>
+      <form method="post" action="/login">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label for="password">Workspace password</label>
+        <input id="password" class="workspace-password" name="password" type="password" autocomplete="current-password" required maxlength="256">
+        {% if error %}<p class="error-message" role="alert">{{ error }}</p>{% endif %}
+        <button class="primary-button" type="submit">Open my workspace</button>
+      </form>
+      <p><a href="/">Try the public practice demo</a></p>
+    </section>
+  </main>
+</body>
+</html>

@@ -167,3 +167,23 @@ are career interests rather than verified academic majors.
 
 The next priorities are student code ownership, public deployment with appropriate
 access controls, a portfolio link, and the remaining submission materials.
+
+## Deployment preparation — December 2, 2026
+
+Takashi requested deployment. Preserve the existing Python stack and prepare
+Render hosting rather than replacing the backend to fit another runtime.
+
+- Run the app through Gunicorn with a health endpoint and Python version selection.
+- Use a persistent disk for profile, SQLite contacts, and usage-limit records.
+- Separate public fictional practice data by signed browser session.
+- Require owner password access for real contacts, private profile, and live search.
+- Keep secret values outside source, use secure cookies in hosted mode, reject
+  foreign origins for mutations, protect sign-in with a CSRF token, and prevent
+  caching private API responses.
+- Bound hosted live searches across workers and throttle password attempts.
+- Verify the production startup and public practice flow before publishing.
+- Prepare the actual infrastructure plan for review before starting a new paid
+  hosting subscription. Do not claim a planned service is a deployed service.
+
+The private local profile/database remain excluded from deployment source. Any
+authorized import to the owner's hosted workspace is a separate verified step.

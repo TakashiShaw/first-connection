@@ -76,7 +76,7 @@ endpoint returns only whether a key is configured, never the key itself.
 python -m unittest discover -s tests -v
 ```
 
-These twenty tests run on GitHub for every push, without real credentials or API
+These twenty-six tests run on GitHub for every push, without real credentials or API
 charges. They cover CMU education versus employment, safe unique profile URLs,
 remote-search meaning, invented URLs, API errors and sample/live separation,
 keyword focus, profile persistence, keeping the full background out of API calls,
@@ -87,6 +87,21 @@ They also cover the explicit CMU education filter, keyword combinations,
 independence from background ranking, and employment/uncertainty exclusions.
 Multiple-area tests cover matching any selected area, duplicate profile removal,
 input validation, and one provider request with keyword and CMU requirements.
+Hosted-mode tests cover owner/visitor isolation, password login/logout, secure
+cookies, CSRF checks, cross-worker usage caps, and startup without a session secret.
+
+## Hosting configuration
+
+The app still runs locally as before. `render.yaml` prepares the hosted service,
+and `gunicorn.conf.py` is its production startup configuration. `services/hosting.py`
+separates public practice sessions from the private owner workspace. The hosted
+server needs a persistent disk, a session secret, the owner password hash, and
+the existing OpenAI key in Render's private environment settings.
+
+Opening the hosted URL without signing in shows a fictional practice profile.
+The **Open my workspace** link opens password sign-in for private data and live
+search. A hosted deployment does not automatically upload files from `instance/`.
+The exact deployment status and any outstanding approval are recorded in the review.
 
 ## Try your personalized searches
 

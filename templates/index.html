@@ -12,9 +12,15 @@
   <a class="skip-link" href="#discover">Skip to discovery</a>
   <header class="site-header">
     <a class="brand" href="/" aria-label="First Connection home"><span class="brand-mark" aria-hidden="true">fc</span>First Connection<span class="prototype">Prototype</span></a>
-    <span class="season">Your summer 2027 starts with a conversation</span>
+    {% if hosted %}
+    <div class="account-controls">
+      {% if workspace_owner %}<span>Private workspace</span><form action="/logout" method="post"><button class="secondary-button" type="submit">Sign out</button></form>
+      {% else %}<a class="secondary-button" href="/login">Open my workspace</a>{% endif %}
+    </div>
+    {% else %}<span class="season">Your summer 2027 starts with a conversation</span>{% endif %}
   </header>
   <main id="discover">
+    {% if hosted and not workspace_owner %}<p class="deployment-notice">Public practice demo · Start with a fictional profile and sample people. Your practice edits are separate from other visitors. <a href="/login">Open your private workspace</a> for live discovery and your real contacts.</p>{% endif %}
     <section class="intro" aria-labelledby="page-title">
       <div>
         <p class="eyebrow">A little direction. A real first step.</p>
@@ -37,7 +43,7 @@
       <p id="profile-preview" class="profile-preview">Your professional background helps put each connection in context.</p>
       <details id="profile-editor">
         <summary>Review or edit your background</summary>
-        <p class="profile-explanation">Your background is saved on this computer and used locally to explain matches. Live search receives your search query, including the selected keyword and filters. Your full resume profile stays here.</p>
+        <p class="profile-explanation">{% if hosted %}Your background is saved in your private workspace or browser practice session and used by this app to explain matches.{% else %}Your background is saved on this computer and used locally to explain matches.{% endif %} Live search receives your search query, including the selected keyword and filters. Your full resume profile is not sent to OpenAI.</p>
         <form id="profile-form">
           <div class="profile-grid">
             <div><label for="profile-name">Display name</label><input id="profile-name" name="display_name" maxlength="120" required></div>

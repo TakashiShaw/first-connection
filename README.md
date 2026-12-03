@@ -25,7 +25,8 @@ remain to be written. These placeholders do not satisfy the final README require
 - Local explanations of keyword overlap with your background.
 - A local SQLite contact book with notes, outreach status, and editable dates.
 - Suggested next actions, a due list, and separate fictional practice contacts.
-- Twenty meaningful automated tests and a GitHub Actions workflow.
+- Hosted mode with a protected owner workspace and isolated public practice sessions.
+- Twenty-six meaningful automated tests and a GitHub Actions workflow.
 
 ### Run locally
 
@@ -80,7 +81,7 @@ If no profiles display, the app distinguishes no suggestions from unconfirmed
 source links and summaries that do not establish the requested career or keyword.
 No automatic extra paid search is triggered by an empty result.
 
-Only the search query goes to OpenAI. The full professional profile stays local
+Only the search query goes to OpenAI. The full professional profile stays in the app's storage
 and is used to rank results and explain term overlap. Student-athlete searches
 include related phrases and football. `FAST` expands to Financial Analyst
 Student Training, avoiding matches on the ordinary word “fast.” All result
@@ -106,7 +107,8 @@ follow-up date. Guidance is a starting point, and every date remains editable.
 
 Records are stored in `instance/contacts.sqlite3`, excluded from Git. Saving the
 same profile again preserves its original search snapshot, notes, dates, and
-progress. Notes and contact records stay local and are not sent to OpenAI.
+progress. Notes and contact records are not sent to OpenAI. Local runs use this
+computer's files; hosted runs use the configured private server storage.
 Reminders appear inside the app; no messages or calendar notifications are sent.
 The due-date calculation uses America/New_York calendar dates.
 
@@ -120,6 +122,34 @@ block list refreshes and filter changes so those actions do not discard a draft.
 python -m unittest discover -s tests -v
 ```
 
+### Hosted deployment
+
+`render.yaml` prepares a Python web service with Gunicorn, a `/healthz` endpoint,
+and a 1 GB persistent disk mounted at `/var/data`. The production server uses
+one process and four threads, with a timeout longer than the search API timeout.
+The hosted plan must be reviewed and approved before paid resources are applied.
+A local build or planned Blueprint is not proof that the app is publicly live.
+
+Set `DEPLOYMENT_MODE=hosted`, `APP_DATA_DIR`, `APP_SECRET_KEY`,
+`WORKSPACE_PASSWORD_HASH`, and `OPENAI_API_KEY` in Render's environment settings.
+The session secret must be strongly random; the password hash is generated with
+Werkzeug. Secret values belong in hosting configuration, never source or this file.
+The `.python-version` file selects Python 3.14; Gunicorn's configuration reads
+the host's `PORT`. Start with `gunicorn --config gunicorn.conf.py app:app`.
+
+The public URL starts with a fictional profile and sample discovery. Each
+browser's signed session has separate practice files; clearing its cookie loses
+access to that practice session. Opening the private workspace requires the
+owner password and reveals only the owner's profile and contacts. Anonymous
+visitors cannot use live discovery or save real contacts. Hosted live search is
+capped at three attempts per minute and twenty per UTC day across workers.
+The owner password is shared-workspace access, not a multi-user account system.
+
+Persistent storage is required to retain server-side records across restarts.
+Render's free filesystem does not provide this persistence. The local resume
+profile and database are excluded from Git and are not automatically included
+in a deployment; any private import must happen through the protected workspace.
+
 ### Limits of this version
 
 Search summaries are generated text, not verified quotations. Matching a URL to
@@ -128,11 +158,10 @@ A CMU mention may mean employment rather than education, and a city mention may
 refer to a past role. A professional's location does not establish remote
 internship availability. Relevance is not a prediction that someone will reply.
 
-The current app is a local development prototype. It has no authentication,
-outreach sending, or public deployment. Before a public
-live-search deployment, add appropriate access and usage controls to the paid
-API endpoint and protect personal contact records. No LinkedIn login or automated
-profile fetching is implemented.
+The app includes hosted access and usage controls; its actual deployment state
+is recorded in the deployment review. It does not send outreach or implement
+LinkedIn login or automated profile fetching. Search accuracy and source review
+remain the user's responsibility.
 
 ### AI contribution and sources
 
@@ -146,5 +175,7 @@ records actual user prompts; his own substantial code contribution remains ahead
 - [OpenAI structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
 - [Flask documentation](https://flask.palletsprojects.com/en/stable/)
 - [CMU informational interview guide](https://www.cmu.edu/career/documents/quick-tips/informational_interview_guide_24.pdf)
+- [Render Flask deployment](https://render.com/docs/deploy-flask)
+- [Render persistent disks](https://render.com/docs/disks)
 
 The personal reflection has not been generated or drafted.

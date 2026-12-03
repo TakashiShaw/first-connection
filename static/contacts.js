@@ -91,7 +91,7 @@ export function contactSaveButton(profile, demo) {
       });
       upsert(data.contact);
       renderList();
-      feedback.textContent = data.created ? 'Saved on this computer.' : 'Already saved. Your notes and progress were preserved.';
+      feedback.textContent = data.created ? 'Contact saved.' : 'Already saved. Your notes and progress were preserved.';
     } catch (failure) {
       feedback.textContent = failure.message;
       button.disabled = false;
@@ -228,7 +228,7 @@ async function loadContacts() {
     filter.value = statusFilter;
     document.querySelector('#saved-count').textContent = contacts.filter(contact => contact.mode === 'live').length;
     refreshSaveButtons();
-    message.textContent = 'Saved on this computer. No messages are sent automatically.';
+    message.textContent = `${data.storage_label || 'Saved on this computer'}. No messages are sent automatically.`;
     renderList();
   } catch (failure) {
     message.textContent = failure.message;

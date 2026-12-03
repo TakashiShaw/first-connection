@@ -11,6 +11,7 @@ const count = document.querySelector('#result-count');
 const panel = document.querySelector('.results-panel');
 const state = document.querySelector('#connection-state');
 let configured = false;
+let needsWorkspace = false;
 let currentProfile = null;
 const profileForm = document.querySelector('#profile-form');
 const keywordInput = document.querySelector('#keywords');
@@ -26,7 +27,7 @@ function updateKeyword() {
 function renderProfile(data) {
   currentProfile = data.profile;
   document.querySelector('#profile-title').textContent = `${currentProfile.display_name}'s networking profile`;
-  document.querySelector('#profile-storage-label').textContent = data.configured ? 'Saved on this computer' : 'Example profile · replace with your background';
+  document.querySelector('#profile-storage-label').textContent = data.configured ? (data.storage_label || 'Saved on this computer') : 'Example profile · replace with your background';
   const educationPreview = currentProfile.education.split('Coursework:')[0].trim();
   const experiencePreview = currentProfile.experience.split('\n')[0].split('. ')[0];
   document.querySelector('#profile-preview').textContent = [educationPreview, experiencePreview].filter(Boolean).join(' · ');
@@ -77,10 +78,10 @@ function updateMode() {
   const demo = new FormData(form).get('mode') === 'demo';
   button.textContent = demo ? 'Explore fictional examples' : 'Find people';
   state.textContent = demo ? 'Sample mode · fictional people' : configured
-    ? 'Live search configured · OpenAI' : 'Live search needs local API setup';
+    ? 'Live search configured · OpenAI' : needsWorkspace ? 'Open your workspace to use live discovery' : 'Live search needs local API setup';
   document.querySelector('#search-help').textContent = demo
     ? 'Sample mode makes no API calls. The examples show how matching works.'
-    : 'Live searches use your OpenAI API account. Verify the details before reaching out.';
+    : needsWorkspace ? 'Sign in with your workspace password to use live discovery.' : 'Live searches use your OpenAI API account. Verify the details before reaching out.';
 }
 
 function profileCard(profile, demo) {
@@ -127,6 +128,7 @@ async function initialize() {
     const config = await configResponse.json();
     renderProfile(profileData);
     configured = config.live_ready;
+    needsWorkspace = config.hosted && !config.workspace_owner;
     const careerChoices = document.querySelector('#career-choices');
     careerChoices.replaceChildren();
     for (const choice of config.careers) {

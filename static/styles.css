@@ -54,6 +54,12 @@ h1 span { color: var(--accent); }
 .career-choice:has(input:checked) { background: var(--pale); border-color: var(--accent); }
 .career-choice input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; flex-shrink: 0; }
 .career-help { font-size: 14px; color: var(--muted); margin: 10px 0 0; }
+.account-controls { display: flex; align-items: center; gap: 14px; font-size: 14px; }
+.account-controls a { text-decoration: none; }
+.deployment-notice { padding: 16px 20px; background: var(--pale); border-radius: 9px; font-size: 14px; }
+.login-page { max-width: 560px; padding-top: 50px; }
+.login-page h1 { font-size: 34px; }
+.workspace-password { display: block; width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 7px; font: inherit; margin-bottom: 20px; }
 .workspace { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 28px; align-items: start; }
 .search-panel { background: var(--paper); border: 1px solid var(--line); padding: 24px; border-radius: 14px; }
 .panel-heading { display: flex; align-items: center; gap: 9px; }

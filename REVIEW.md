@@ -159,3 +159,25 @@ A combined search still asks for up to five suggestions overall and may favor
 one area. It does not guarantee equal representation of each interest, verified
 academic majors, current locations, or willingness to help. Local private data
 remains excluded from Git. CI for this increment is checked after committing.
+
+## Deployment preparation review — December 2, 2026
+
+Reviewer: the implementing Codex assistant; this remains a self-review.
+
+- Added Gunicorn 27.0.1, a Python version file, Render configuration, persistent
+  data-directory configuration, and a health check. Gunicorn's configuration
+  check passed and the production server started locally.
+- All twenty-six tests passed. Six new tests check anonymous access restrictions,
+  isolated practice profiles/contacts, owner login/logout, CSRF and foreign-origin
+  rejection, secure cookies, no-store headers, cross-worker limits, and failure
+  to start hosted mode without a session secret. One early test caught a secure
+  cookie default not following a test configuration override; it was corrected.
+- Browser QA through Gunicorn loaded the public fictional profile, ran sample
+  search, saved a practice contact, and showed the session-specific storage label.
+  The sign-in page displayed a clear incorrect-password error. No browser console
+  errors were observed. The isolated QA server was stopped.
+- Connected Render and inspected the existing workspace/services without changing
+  them. The new service has not been created or billed at this preparation stage.
+- The hosting proposal uses paid persistent storage because free local files
+  are erased on service restarts. Infrastructure approval and production
+  verification remain outstanding until recorded below.
