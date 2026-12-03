@@ -193,3 +193,37 @@ practice sessions never receive it. All twenty-seven tests passed, including
 this seed isolation and preservation of newer saved edits while files exist.
 The local workspace remains unchanged. Actual free-service creation and
 production checks are recorded after they succeed.
+
+## Confirmed Render deployment — December 2, 2026
+
+- Created the free service `srv-dc8ev17lot8c73aingrg` in the existing Render
+  workspace, without modifying the user's other services or approving paid
+  resources. The unapplied paid Blueprint was not used for publication.
+- Render reports deploy `dep-dc8ev1nlot8c73ainiv0` as live for source commit
+  `df27ff710b6d663774b5afbd9b1be67a35fb44cf`.
+- Public URL: https://first-connection-takashi.onrender.com.
+- The homepage and `/healthz` returned HTTP 200. Public practice uses the example
+  profile and successfully returned three fictional finance/analytics results.
+  Anonymous live search was rejected with HTTP 401.
+- Verified password sign-in using the ignored local credential file without
+  displaying the password. The signed-in configuration enabled live search.
+  A hosted Finance + Business analytics / Dallas query returned HTTP 200 and
+  five possible profiles. Sign-out removed owner access.
+- Render returned no recent error logs. GitHub Actions run `47035165547` passed
+  all twenty-seven tests for the deployed source commit.
+- The direct service creation uses Render's default TCP health check. The
+  application HTTP health endpoint is available and verified; the optional
+  Blueprint's HTTP health setting was not applied to this directly created service.
+- Automatic approval review rejected exporting the complete saved professional
+  profile without explicit permission. Deployment proceeded without that profile
+  entry. It was not copied through another route. The public example and private
+  owner workspace remain separate; the owner can edit the hosted profile manually.
+- The workspace password, password hash, session secret, and OpenAI key are
+  excluded from Git. `.env.render` is an ignored local credential file.
+- Free hosting can reset profile edits, contacts, and usage counters on restart.
+  The user explicitly accepted this limitation. No durable-storage claim is made.
+- The user's unsaved README introduction was not saved, edited, or staged by the
+  assistant. The code-contribution step is set aside at the user's request.
+
+This completion record changes documentation only. Its commit uses `[skip render]`
+to avoid restarting the already verified free service for a documentation update.

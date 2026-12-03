@@ -1,0 +1,25 @@
+{
+  "provider": "Render",
+  "service_id": "srv-dc8ev17lot8c73aingrg",
+  "name": "first-connection-takashi",
+  "url": "https://first-connection-takashi.onrender.com",
+  "dashboard_url": "https://dashboard.render.com/web/srv-dc8ev17lot8c73aingrg",
+  "plan": "free",
+  "region": "virginia",
+  "data_persistence": "ephemeral; saved server data can reset on restart",
+  "verified_live_deploy_id": "dep-dc8ev1nlot8c73ainiv0",
+  "verified_runtime_commit": "df27ff710b6d663774b5afbd9b1be67a35fb44cf",
+  "platform_health_check": "default TCP",
+  "application_health_endpoint": "/healthz",
+  "verification": {
+    "home_http_status": 200,
+    "health_http_status": 200,
+    "anonymous_live_search_http_status": 401,
+    "owner_sign_in": "passed",
+    "owner_live_search_http_status": 200,
+    "owner_live_search_results": 5,
+    "owner_sign_out": "passed",
+    "recent_error_logs": "none returned by Render"
+  },
+  "private_profile_import": "not performed; the owner can edit their profile after signing in"
+}

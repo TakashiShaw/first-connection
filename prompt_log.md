@@ -250,3 +250,31 @@ resources were applied. Takashi chose free hosting after its reset limitation
 was explained. Removed the disk and paid plan from the hosting configuration.
 Added an optional private initial-profile seed and a regression test proving it
 is not served to public practice sessions. All twenty-seven tests passed.
+
+## Render publication and verification — December 2, 2026
+
+### User steering, verbatim
+
+```text
+i think it owuld be faster if you give me the directions to do it.
+```
+
+```text
+please finish the tasks in render, for now ignore the part i have to edit code myself. i also did edit the introduction and just didnt hit save
+```
+
+### Observed completion (AI-generated factual notes)
+
+- Created the approved free Render web service with the existing OpenAI account
+  key and protected workspace settings. A generated workspace password is saved
+  in the ignored local `.env.render`; no secret values were displayed or committed.
+- Automatic approval review blocked inclusion of the full private profile in the
+  Render environment because its export was not explicitly authorized. Retried
+  service creation without that entry rather than moving it through another route.
+- Render deploy `dep-dc8ev1nlot8c73ainiv0` became live. Verified the public demo,
+  anonymous access restrictions, private sign-in, one real hosted search with
+  five results, and sign-out. Recent Render error logs were empty, and GitHub CI
+  passed all twenty-seven tests for the deployed source.
+- Recorded the actual service URL and deployment identifiers in technical notes.
+  Did not save or edit the user's unsaved README introduction. Set aside the
+  student code-contribution work as requested, without changing authorship claims.

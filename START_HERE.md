@@ -3,6 +3,17 @@
 Open **the entire `15-113 Final Project` folder**, then start with this file.
 The code is intentionally split into small layers so you can follow a search.
 
+The deployed app is **https://first-connection-takashi.onrender.com**.
+Its Render dashboard is https://dashboard.render.com/web/srv-dc8ev17lot8c73aingrg.
+The confirmed service is on the free plan. Public visitors can try fictional
+searches and practice contact tracking. **Open my workspace** signs in to private
+data and live discovery. Your password is the `WORKSPACE_PASSWORD` value in the
+ignored local `.env.render` file; never add that file to Git or show it on video.
+Saved server changes can reset when the free service restarts. The original
+local profile was not automatically copied to Render; the hosted profile editor
+can be used after signing in. Deployment identifiers and verification results
+are recorded in `deployment/render.json`.
+
 ## Follow the layers
 
 ```text
@@ -102,7 +113,11 @@ persistent disk; saved server changes can reset when it restarts.
 Opening the hosted URL without signing in shows a fictional practice profile.
 The **Open my workspace** link opens password sign-in for private data and live
 search. A hosted deployment does not automatically upload files from `instance/`.
-The exact deployment status and any outstanding approval are recorded in the review.
+The free deployment is live. Public requests, owner sign-in, one real hosted
+search, and sign-out have been verified. Render currently uses its default TCP
+health checks; the app's `/healthz` endpoint was also verified over HTTPS.
+Usage counters are stored with the server's other files and can reset too when
+the free instance restarts. No new paid resources were approved.
 
 ## Try your personalized searches
 
