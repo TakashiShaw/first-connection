@@ -185,5 +185,5 @@ records actual user prompts; his own substantial code contribution remains ahead
 - [Flask documentation](https://flask.palletsprojects.com/en/stable/)
 - [CMU informational interview guide](https://www.cmu.edu/career/documents/quick-tips/informational_interview_guide_24.pdf)
 
-The separate [REFLECTION.md](REFLECTION.md) contains a short draft based on
+The separate [REFLECTION.md](REFLECTION.md) contains a draft based on
 Takashi's supplied text, with AI-assisted proofreading and technical corrections.

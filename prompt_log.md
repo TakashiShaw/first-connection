@@ -301,3 +301,23 @@ remove the claim that there is no public deployment, change the tests to 27. i u
   grammar, and technical wording edits. Labeled it as an AI-proofread draft;
   did not invent additional personal experiences or answers to missing questions.
 - Left the user's existing edits to `templates/index.html` untouched.
+
+## Expanded reflection from supplied words — December 3, 2026
+
+### User request, verbatim
+
+```text
+i didnt have an i I didn't have an initial idea at first. I used AI to help idealize. And then once I realized that I could make something that like scrapes the web or like LinkedIn to be able to find accounts that helps me through my connections, then I asked AI how like plausible it was. And if it was like complex enough. And it agreed that it was. And so I just used Codex through VS Code and through desktop app to help create that. I chose Codex and ChatGPT mainly just because it's free. I don't have access to Claude because I don't want to pay for Claude when I have free Codex. And it's done really well for me throughout the year. And I like how I could have basically two agents working on it at the same time through VS Code and then through the desktop app. But usually I use the desktop app to give me like steps on what to do in VS Code. And then I use VS Code to actually do the steps, like Codex through VS Code. AI, we didn't like directly, it made a lot of decisions I didn't agree with when it made it to where I could only search through accounts that were like came from CMU, CMU educated, which obviously narrows down all the accounts I could find by a lot. And so I made sure that that wasn't like a necessary detail. Like I could choose on and off if I want to search through CMU alumni or if I just want to search through any education. And so I had it fix that. And then I made it to where I could select multiple criteria instead of just having one at a time. Future improvements if I had more time, I would definitely just make the UI look less like AI. I wasn't focused on that right now because of the fact that I just wanted to make it work and I'm going to be the only one using this. And so there's that. And then also I catered the criteria to be for me because it's my app. And so like the only two locations I have on there is Pittsburgh and Dallas because those are the only two locations I'm interested in. And then the criteria being all like different business majors because that's my, that's my field. And then question five. I'm definitely better equipped now because I understand how to work through VS Code and like Codex through VS Code and open all different files where I could like use the terminal and things like that. I didn't know how to do any of that before this class. And then also the desktop app, being able to access different files. It helped me search through my past projects in GitHub. And it like already knew I had access to my resume, which helped me faster create the criteria I wanted to in the app. And all these things were, all of these were things I did not know I could do with AI before taking this class. And so it just helped me be more efficient and make things more accurately tailored to me. those are my raw words. clean it up and add it
+```
+
+### Changes (AI-generated factual notes)
+
+- Expanded `REFLECTION.md` from Takashi's supplied words, removing speech fillers
+  and correcting grammar while preserving his examples, decisions, and opinions.
+- Retained his earlier paragraph about underestimating the personal work involved.
+- Clarified that the app uses public web search for LinkedIn profile results;
+  it does not scrape LinkedIn. Used career areas for the selectable business
+  interests and distinguished the two city options from remote exploration.
+- Kept the AI-assisted proofreading disclosure. No personal experiences or
+  independently authored code claims were invented.
+- Updated the README reference so it no longer calls the reflection a short draft.
