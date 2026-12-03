@@ -321,3 +321,18 @@ i didnt have an i I didn't have an initial idea at first. I used AI to help idea
 - Kept the AI-assisted proofreading disclosure. No personal experiences or
   independently authored code claims were invented.
 - Updated the README reference so it no longer calls the reflection a short draft.
+
+## Homepage publication and portfolio request — December 3, 2026
+
+### User request, verbatim
+
+```text
+push this to github i realdy did video and turned it all in. they allow to edit after turn it. after pushing add this to my portfolio
+```
+
+### Changes (AI-generated factual notes)
+
+- Takashi reported completing the video and submitting the project, and authorized
+  pushing the remaining homepage edit and then adding the app to his portfolio.
+- Preserved his new homepage introduction. Restored the missing closing `div`
+  before the coach panel and normalized indentation before publication.
